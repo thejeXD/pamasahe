@@ -1,0 +1,536 @@
+@import "tailwindcss";
+
+@source "../index.html";
+@source "../js/**/*.js";
+
+@theme {
+  --color-canvas: #f7f8fa;
+  --color-surface: #ffffff;
+  --color-ink: #111827;
+  --color-muted: #64748b;
+  --color-line: #dce2e8;
+  --color-brand: #123b66;
+  --color-brand-strong: #0d2f52;
+  --color-brand-bright: #0b6fa4;
+  --color-discount: #c62828;
+  --color-success: #177245;
+  --color-warning: #ca8a04;
+  --color-malolos: #0b6fa4;
+  --color-balagtas: #15803d;
+  --color-guiguinto: #7e22ce;
+  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+
+@layer base {
+  html { @apply min-h-full bg-canvas; }
+  body { @apply m-0 min-h-screen bg-canvas font-sans text-ink antialiased; }
+  button, input, select { font: inherit; }
+  button { @apply touch-manipulation; }
+  :focus-visible { @apply outline-3 outline-offset-2 outline-brand-bright; }
+  ::selection { @apply bg-brand text-white; }
+}
+
+@layer components {
+  .transit-workspace { @apply mx-auto flex min-h-screen w-full max-w-[1800px] flex-col gap-4 px-4 py-4 sm:px-6 lg:px-8 xl:px-10; }
+  .companion-module { @apply flex flex-col gap-4; }
+
+  /* Product header */
+  .station-sign-header { @apply flex min-h-20 flex-wrap items-center gap-x-8 gap-y-3 border-b border-line bg-surface px-4 py-3 sm:px-6 lg:flex-nowrap; }
+  .signage-brand { @apply flex shrink-0 items-center gap-3; }
+  .brand-station-badge { @apply grid size-11 place-items-center bg-brand text-xl font-black text-white; }
+  .operator-badge { @apply inline-flex min-h-7 items-center bg-brand px-2.5 text-[11px] font-black tracking-[.16em] text-white; }
+  .signage-title-wrap { @apply flex flex-col; }
+  .main-title { @apply m-0 text-xl leading-none font-black tracking-[.12em] text-brand sm:text-2xl; }
+  .system-sub { @apply mt-1 text-[9px] font-bold tracking-[.12em] text-muted sm:text-[10px]; }
+  .companion-primary-nav { @apply order-3 flex w-full self-stretch sm:w-auto lg:order-none lg:ml-auto; }
+  .primary-nav-tab { @apply relative inline-flex min-h-11 flex-1 items-center justify-center gap-2 border-b-2 border-transparent px-4 text-xs font-black tracking-[.08em] text-muted transition hover:bg-slate-50 hover:text-brand lg:flex-none; }
+  .primary-nav-tab.active { @apply border-brand-bright bg-sky-50 text-brand; }
+  .primary-nav-tab svg, .nav-icon-svg { @apply size-4; }
+  .active-trip-pulse-dot { @apply absolute top-2 right-2 size-2 rounded-full bg-success; animation: status-pulse 1.6s ease-in-out infinite; }
+  .signage-meta-right { @apply ml-auto flex items-center gap-2 lg:ml-0; }
+  .effective-tag { @apply hidden border border-line bg-canvas px-2 py-1 text-[9px] font-black tracking-[.12em] text-muted sm:inline-flex; }
+  .btn-header-info { @apply inline-flex min-h-11 items-center gap-2 border-b-2 border-transparent px-3 text-xs font-black tracking-[.08em] text-muted hover:border-brand-bright hover:bg-sky-50 hover:text-brand; }
+  .btn-header-info svg { @apply size-4; }
+
+  /* Route controls */
+  .line-selector-nav { @apply border-y border-line bg-surface; }
+  .line-tabs-group { @apply flex overflow-x-auto; }
+  .transit-line-tab { @apply inline-flex min-h-14 min-w-fit flex-1 items-center justify-center gap-2 border-b-3 border-transparent px-4 text-xs font-extrabold tracking-[.04em] text-muted transition hover:bg-slate-50 hover:text-ink; }
+  .transit-line-tab.active { @apply bg-slate-50 text-ink; }
+  .transit-line-tab.active[data-line="malolos"] { @apply border-malolos; }
+  .transit-line-tab.active[data-line="balagtas"] { @apply border-balagtas; }
+  .transit-line-tab.active[data-line="guiguinto"] { @apply border-guiguinto; }
+  .line-code-badge, .signage-badge, .line-badge-sm { @apply grid size-8 shrink-0 place-items-center text-[11px] font-black tracking-wide text-white; }
+  .route-name-mobile, .mobile-route-controller { @apply hidden; }
+  .ml-badge { @apply bg-malolos; }
+  .bl-badge { @apply bg-balagtas; }
+  .gl-badge { @apply bg-guiguinto; }
+  .direction-control-panel { @apply flex flex-col items-stretch justify-between gap-3 border-t border-line px-4 py-3 sm:flex-row sm:items-center; }
+  .direction-display-block { @apply flex min-w-0 items-center gap-3; }
+  .direction-titles { @apply flex min-w-0 flex-col; }
+  .dir-line-text { @apply truncate text-sm font-black tracking-[.04em] text-ink sm:text-base; }
+  .origin-locked-indicator { @apply mt-0.5 text-[10px] font-bold tracking-[.08em] text-muted; }
+  .origin-locked-indicator strong { @apply text-brand; }
+  .btn-reverse-route, .btn-reverse-stops { @apply inline-flex min-h-11 shrink-0 items-center justify-center gap-2 border border-line bg-surface px-3 text-xs font-black tracking-wide text-brand hover:border-brand hover:bg-sky-50; }
+  .btn-reverse-route svg, .btn-reverse-stops svg { @apply size-4; }
+
+  /* Current fare information strip */
+  .current-trip-section { @apply bg-canvas; }
+  .current-trip-sign { @apply flex items-stretch justify-between gap-4 border-l-4 border-line bg-surface px-4 py-3; border-left-color: var(--line-accent); }
+  .trip-sign-left { @apply flex min-w-0 flex-1 items-center gap-3; }
+  .trip-tag-pill { @apply hidden text-[9px] font-black tracking-[.14em] text-muted xl:inline; }
+  .trip-line-pill { @apply inline-flex min-h-7 items-center px-2 text-[10px] font-black text-white; }
+  .trip-sign-route { @apply flex min-w-0 flex-1 items-center gap-2; }
+  .sign-station { @apply inline-flex min-w-0 items-center gap-2 text-xs font-bold text-muted sm:text-sm; }
+  .sign-station strong { @apply truncate; }
+  .sign-station.origin strong, .sign-station.dest .dest-strong { @apply text-ink; }
+  .sign-bullet { @apply size-2.5 shrink-0 rounded-full border-2 border-brand; }
+  .sign-bullet.origin-bullet { @apply bg-surface; }
+  .sign-track-connector { @apply flex flex-1 items-center text-muted; }
+  .sign-track-connector .track-fill { @apply h-0.5 min-w-5 flex-1; }
+  .sign-track-connector svg { @apply size-4 shrink-0; }
+  .trip-sign-right { @apply grid shrink-0 grid-cols-2 divide-x divide-line border-l border-line; }
+  .trip-fare-box { @apply flex min-w-24 flex-col justify-center px-4 text-right; }
+  .tf-label { @apply text-[8px] font-black tracking-[.1em] text-muted; }
+  .tf-price { @apply mt-0.5 text-xl leading-none font-black tabular-nums text-ink; }
+  .tf-price.disc { @apply text-discount; }
+
+  /* Specialized horizontal route diagram */
+  .horizontal-diagram-section { @apply overflow-hidden border-y border-line bg-surface px-4 py-3; }
+  .diagram-scroll-container { @apply overflow-x-auto pb-1; }
+  .transit-diagram-wrapper { @apply relative min-w-[900px] px-8 pt-7 pb-2; }
+  .diagram-track-bar { @apply absolute top-[43px] right-[70px] left-[70px] h-1; }
+  .diagram-track-base { @apply absolute inset-0 bg-slate-200; }
+  .diagram-track-travelled { @apply absolute inset-y-0 left-0 transition-[width] duration-300; background: var(--route-color); }
+  .diagram-stations-row { @apply relative z-10 flex items-start justify-between; }
+  .diagram-station-node { @apply flex w-24 cursor-pointer flex-col items-center text-center; }
+  .node-marker { @apply relative grid h-8 place-items-center; }
+  .node-circle { @apply block size-4 rounded-full border-3 border-slate-400 bg-white transition-transform; }
+  .diagram-station-node:hover .node-circle { @apply scale-125; }
+  .diagram-station-node.is-origin .node-circle, .diagram-station-node.is-passed .node-circle { border-color: var(--route-color); background: var(--route-color); }
+  .diagram-station-node.is-selected-dest .node-circle { @apply size-6 border-4 bg-white; border-color: var(--route-color); animation: station-pulse 1.8s ease-in-out infinite; }
+  .diagram-station-node.is-beyond { @apply opacity-45; }
+  .terminal-flag { @apply absolute -top-5 left-1/2 -translate-x-1/2 px-1.5 py-0.5 text-[7px] font-black tracking-wide whitespace-nowrap text-white; }
+  .origin-flag { @apply bg-brand; }
+  .dest-flag { background: var(--route-color); }
+  .node-labels { @apply mt-1 flex flex-col items-center; }
+  .node-code { @apply font-mono text-[9px] font-bold text-muted; }
+  .node-name { @apply max-w-24 text-[10px] leading-tight font-bold text-ink; }
+  .diagram-station-node.is-selected-dest .node-name { color: var(--route-color); }
+
+  /* Information-board layout */
+  .transit-main-content { @apply grid grid-cols-1 gap-4 lg:grid-cols-12; }
+  .board-column { @apply min-w-0; }
+  .col-destinations { @apply lg:col-span-5; }
+  .col-multiplier { @apply lg:col-span-7; }
+  .col-matrix { @apply lg:col-span-12; }
+  .signage-table-card { @apply overflow-hidden border-y border-line bg-surface; }
+  .signage-card-header { @apply flex min-h-16 flex-wrap items-center justify-between gap-3 border-t-4 border-line px-4 py-3; }
+  .signage-card-header.yellow-header { @apply border-warning; }
+  .header-left { @apply flex items-center gap-3; }
+  .line-badge-sm { @apply size-7; }
+  .card-title { @apply m-0 text-sm font-black tracking-[.05em] text-ink; }
+  .card-sub { @apply mt-0.5 block text-[10px] font-medium text-muted; }
+  .legend-row, .multiplier-legend-box, .matrix-key { @apply flex flex-wrap items-center gap-2 text-[9px] font-bold tracking-wide text-muted; }
+  .legend-box { @apply border border-line px-2 py-1; }
+  .legend-reg { @apply text-ink; }
+  .legend-disc { @apply text-discount; }
+  .legend-color-dot { @apply size-2 rounded-full; }
+  .black-dot { @apply bg-ink; }
+  .red-dot { @apply bg-discount; }
+  .table-scroll-wrapper, .matrix-scroll-pane { @apply max-w-full overflow-auto; }
+  .matrix-scroll-pane { @apply max-h-[70vh]; }
+  .transit-table { @apply w-full border-collapse bg-surface text-left; }
+  .transit-table th { @apply border-b border-r border-line bg-slate-50 px-3 py-2.5 text-[10px] font-black tracking-[.08em] text-muted last:border-r-0; }
+  .transit-table td { @apply border-b border-r border-line px-3 py-2.5 text-sm last:border-r-0; }
+  .transit-table tbody tr:last-child td { @apply border-b-0; }
+  .transit-table tbody tr:hover { @apply bg-sky-50/60; }
+  .th-station { width: 50%; }
+  .th-code { width: 14%; @apply text-center; }
+  .th-reg, .th-disc { width: 18%; @apply text-right; }
+  .td-station { @apply flex items-center gap-2; }
+  .dest-indicator { @apply w-3 shrink-0 text-[8px] text-slate-300; }
+  .dest-indicator.active { color: var(--route-color); }
+  .dest-text-wrap { @apply min-w-0; }
+  .dest-title-line { @apply flex flex-wrap items-center gap-1.5; }
+  .dest-name { @apply font-bold text-ink; }
+  .tag-hub, .dest-code-pill, .fare-role-tag, .fare-match-badge, .badge-selected-tag { @apply inline-flex items-center px-1.5 py-0.5 text-[8px] leading-none font-black tracking-wide; }
+  .tag-hub, .dest-code-pill { @apply bg-slate-100 text-muted; }
+  .badge-selected-tag { @apply mt-1 text-white; }
+  .td-code { @apply text-center font-mono text-xs font-bold text-muted; }
+  .td-reg, .td-disc { @apply text-right; }
+  .fare-num { @apply text-base font-black tabular-nums; }
+  .reg-num { @apply text-ink; }
+  .disc-num { @apply text-discount; }
+  .destination-row { @apply cursor-pointer; }
+  .destination-row.is-selected-destination { background: color-mix(in srgb, var(--route-color) 8%, white); }
+  .destination-row.is-selected-destination td { border-bottom-color: var(--route-color); }
+
+  /* Passenger multiplier */
+  .th-base { width: 32%; }
+  .th-pax { width: 13.6%; @apply text-center; }
+  .td-base { @apply align-middle; }
+  .base-fare-info { @apply flex flex-col items-start gap-1; }
+  .base-amount { @apply font-mono text-base font-black tabular-nums text-ink; }
+  .fare-role-tag.reg { @apply bg-slate-100 text-ink; }
+  .fare-role-tag.disc { @apply bg-red-50 text-discount; }
+  .fare-role-tag.both { @apply bg-sky-50 text-brand; }
+  .fare-match-badge.match-reg { @apply bg-sky-50 text-brand; }
+  .fare-match-badge.match-disc { @apply bg-discount text-white; }
+  .fare-match-badge.match-both { @apply bg-warning text-ink; }
+  .td-pax { @apply text-center font-mono text-sm font-bold tabular-nums; }
+  .td-pax.highlight-5p { @apply bg-amber-50; }
+  .multiplier-row.active-reg-row { @apply bg-sky-50; }
+  .multiplier-row.active-disc-row { @apply bg-red-50; }
+  .multiplier-row.active-reg-row.active-disc-row { @apply bg-amber-50; }
+  .multiplier-row.active-disc-row .base-amount, .multiplier-row.active-disc-row .td-pax { @apply text-discount; }
+
+  /* Fare matrix: custom stickiness is intentionally retained */
+  .matrix-card { @apply w-full; }
+  .matrix-overflow-cue { @apply hidden; }
+  .full-matrix-table { @apply min-w-max; }
+  .full-matrix-table thead th { @apply sticky top-0 z-20 bg-brand text-center text-white; }
+  .matrix-sticky-corner { @apply sticky top-0 left-0 z-30 min-w-44 bg-brand-strong text-left; }
+  .matrix-dest-header { @apply sticky left-0 z-10 min-w-44 border-r border-b border-line bg-slate-50 px-3 py-2 text-left text-[10px] font-black text-ink; }
+  .matrix-orig-header { @apply min-w-24 max-w-28 px-2 text-center; }
+  .matrix-orig-header.origin-col { @apply bg-brand-bright text-white; }
+  .matrix-fare-cell { @apply min-w-24 cursor-crosshair text-center; }
+  .matrix-dual-fare { @apply flex items-center justify-center gap-1 font-mono text-xs font-bold tabular-nums; }
+  .m-reg { @apply text-ink; }
+  .m-slash { @apply text-slate-300; }
+  .m-disc, .text-discount { @apply text-discount; }
+  .matrix-empty-cell { @apply bg-slate-50 text-center text-slate-300; }
+  .col-hover, .row-hover, .matrix-fare-cell:hover { @apply bg-sky-50; }
+  .matrix-fare-cell.selected-cell { @apply bg-amber-50 ring-2 ring-inset ring-warning; }
+  .dest-row-highlight .matrix-dest-header, .dest-th-highlight { @apply bg-sky-100 text-brand; }
+
+  /* Footer and attribution */
+  .transit-board-footer { @apply mt-auto border-t border-line bg-surface px-4 py-5 sm:px-6; }
+  .footer-meta-block { @apply flex flex-col gap-2; }
+  .footer-brand-row, .footer-disclaimer-pill-row, .footer-legal-nav { @apply flex flex-wrap items-center gap-x-2 gap-y-1; }
+  .footer-brand-title { @apply text-sm font-black tracking-[.12em] text-brand; }
+  .footer-sub-text, .footer-author-text { @apply text-xs text-muted; }
+  .footer-tag-game { @apply bg-brand px-1.5 py-0.5 text-[8px] font-black tracking-wide text-white; }
+  .footer-tag-not-real { @apply text-[9px] font-black tracking-wide text-discount; }
+  .f-bullet { @apply text-line; }
+  .footer-legal-nav { @apply text-xs; }
+  .footer-nav-link, .footer-discord-link { @apply inline-flex min-h-10 items-center gap-1.5 font-bold text-brand underline-offset-4 hover:underline; }
+  .footer-discord-link { @apply text-violet-700; }
+  .discord-icon-svg { @apply size-4; }
+
+  /* Modal and legal-document system */
+  body.modal-open { @apply overflow-hidden; }
+  .transit-modal-overlay { @apply fixed inset-0 z-[200] flex items-center justify-center overflow-y-auto bg-slate-950/60 p-4 backdrop-blur-[2px]; }
+  .transit-modal-container { @apply flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden border border-line bg-surface; }
+  .info-modal-wide { @apply max-w-5xl; }
+  .modal-signage-header { @apply flex min-h-18 items-center justify-between border-b border-line bg-surface px-4 py-3 sm:px-6; }
+  .header-brand-block { @apply flex min-w-0 items-center gap-3; }
+  .modal-brand-title { @apply m-0 text-base font-black tracking-[.08em] text-brand; }
+  .modal-brand-sub { @apply mt-0.5 block text-[9px] font-bold tracking-[.1em] text-muted; }
+  .btn-close-transit { @apply grid size-11 shrink-0 place-items-center border border-line text-muted hover:border-brand hover:bg-sky-50 hover:text-brand; }
+  .btn-close-transit svg { @apply size-5; }
+  .btn-close-transit span { @apply sr-only; }
+  .modal-signage-body { @apply flex flex-col gap-4 overflow-y-auto px-4 py-5 sm:px-6; }
+  .notice-callout-banner { @apply flex gap-3 border-l-4 border-brand bg-sky-50 p-4; }
+  .notice-icon-badge { @apply grid size-7 shrink-0 place-items-center bg-brand text-sm font-black text-white; }
+  .notice-heading, .features-title, .card-section-title { @apply m-0 text-xs font-black tracking-[.08em] text-brand; }
+  .notice-lead, .card-note { @apply m-0 text-sm leading-relaxed text-muted; }
+  .notice-info-grid, .credits-grid { @apply grid grid-cols-1 gap-3 sm:grid-cols-2; }
+  .info-grid-card, .credit-card, .features-box { @apply border-t-2 border-line bg-canvas p-4; }
+  .warning-card { @apply border-warning bg-amber-50; }
+  .highlight-notice-box { @apply flex items-start gap-3 border-l-4 border-warning bg-amber-50 p-4; }
+  .highlight-notice-box .box-icon { @apply grid size-8 shrink-0 place-items-center bg-warning text-ink; }
+  .highlight-notice-box .box-icon svg { @apply size-5; }
+  .highlight-notice-box p { @apply m-0; }
+  .strong-disclaimer { @apply mt-2 block text-sm font-bold text-ink; }
+  .modal-action-zone { @apply border-t border-line pt-4; }
+  .btn-continue-transit, .btn-action-start-trip, .btn-action-end-trip { @apply inline-flex min-h-12 w-full items-center justify-center gap-2 bg-brand px-5 text-xs font-black tracking-[.08em] text-white hover:bg-brand-strong; }
+  .btn-continue-transit svg, .btn-action-start-trip svg, .btn-action-end-trip svg { @apply size-4; }
+  .action-acknowledgement-note { @apply mt-2 block text-center text-[10px] text-muted; }
+  .modal-quick-links { @apply flex flex-wrap justify-center gap-x-3 gap-y-1; }
+  .link-btn-text { @apply min-h-10 text-xs font-bold text-brand hover:underline; }
+  .dot-sep { @apply self-center text-line; }
+  .info-nav-tabs { @apply flex overflow-x-auto border-b border-line px-4; }
+  .info-tab-btn { @apply min-h-11 shrink-0 border-b-3 border-transparent px-4 text-xs font-black text-muted hover:bg-slate-50 hover:text-brand; }
+  .info-tab-btn.active { @apply border-brand-bright bg-sky-50 text-brand; }
+  .info-body-scroll { @apply overflow-y-auto; }
+  .info-content-pane { @apply hidden; }
+  .info-content-pane.active { @apply block; }
+  .doc-section-header { @apply mb-4 flex items-start justify-between gap-3 border-b border-line pb-3; }
+  .doc-title { @apply m-0 text-xl font-black text-brand; }
+  .doc-badge { @apply bg-brand px-2 py-1 text-[9px] font-black text-white; }
+  .warning-badge { @apply bg-warning text-ink; }
+  .doc-meta-date { @apply text-[10px] text-muted; }
+  .doc-content { @apply text-sm leading-relaxed text-muted; }
+  .doc-content p + p { @apply mt-3; }
+  .doc-content code { @apply bg-slate-100 px-1 py-0.5 font-mono text-xs text-ink; }
+  .doc-subheading { @apply mt-5 mb-2 text-sm font-black text-ink; }
+  .features-list, .legal-numbered-list { @apply my-2 space-y-2 pl-5; }
+  .legal-numbered-list { @apply list-decimal; }
+  .credit-role { @apply text-[9px] font-black tracking-wide text-muted; }
+  .credit-name { @apply mt-1 block font-black text-ink; }
+  .credit-sub { @apply mt-1 block text-xs text-muted; }
+  .discord-community-banner { @apply flex items-center justify-between gap-4 border-l-4 border-violet-700 bg-violet-50 p-4; }
+  .discord-info-side { @apply flex flex-col; }
+  .discord-badge-title { @apply text-[9px] font-black tracking-wide text-violet-700; }
+  .discord-hub-name { @apply font-black text-ink; }
+  .btn-join-grey { @apply inline-flex min-h-11 shrink-0 items-center gap-2 bg-violet-700 px-4 text-xs font-black text-white hover:bg-violet-800; }
+  .btn-join-grey svg { @apply size-4; }
+  .info-modal-footer { @apply flex items-center justify-between gap-3 border-t border-line px-4 py-3 sm:px-6; }
+  .modal-footer-note { @apply text-[10px] text-muted; }
+  .btn-dismiss-dialog { @apply min-h-10 border border-line px-4 text-xs font-black text-brand hover:bg-sky-50; }
+
+  /* My Trips uses dividers and typography instead of dashboard cards */
+  .trips-operator-strip { @apply flex flex-col items-stretch justify-between gap-3 border-y border-line bg-surface px-4 py-3 sm:flex-row sm:items-center; }
+  .operator-jeep-box, .trips-strip-actions, .trips-date-indicator { @apply flex items-center gap-3; }
+  .operator-jeep-details { @apply flex flex-col; }
+  .driver-jeep-name { @apply text-sm font-black text-ink; }
+  .driver-jeep-cap { @apply text-[9px] font-bold tracking-wide text-muted; }
+  .btn-change-jeep, .btn-trip-control { @apply inline-flex min-h-10 items-center gap-2 border border-line bg-surface px-3 text-[10px] font-black tracking-wide text-brand hover:border-brand hover:bg-sky-50; }
+  .btn-trip-control.text-danger { @apply text-discount hover:border-discount hover:bg-red-50; }
+  .action-icon-svg { @apply size-4; }
+  .trips-date-indicator { @apply text-[10px] font-black tracking-wide text-muted; }
+  .trips-metrics-section { @apply border-y border-line bg-surface; }
+  .metrics-filter-header { @apply flex flex-wrap items-center gap-2 border-b border-line px-4 py-2.5; }
+  .metrics-label-tag, .metrics-disclaimer-sub { @apply text-[9px] font-bold tracking-wide text-muted; }
+  .active-filter-badge { @apply bg-brand px-2 py-1 text-[9px] font-black text-white; }
+  .metrics-grid { @apply grid grid-cols-2 divide-x divide-y divide-line sm:grid-cols-3 xl:grid-cols-6 xl:divide-y-0; }
+  .metric-card { @apply flex min-h-28 flex-col justify-center px-4 py-3; }
+  .metric-label, .metric-sub { @apply text-[9px] font-black tracking-[.08em] text-muted; }
+  .metric-value { @apply my-1 text-2xl font-black tabular-nums text-ink; }
+  .metric-value.positive, .earning-cash.positive, .preview-delta.positive, .res-delta-badge.positive { @apply text-success; }
+  .metric-value.negative, .earning-cash.negative, .preview-delta.negative, .res-delta-badge.negative { @apply text-discount; }
+  .trips-main-split { @apply grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]; }
+  .trips-column { @apply min-w-0; }
+  .trip-active-board, .trip-setup-board, .history-board { @apply border-y border-line bg-surface; }
+  .active-status-bar { @apply flex items-center gap-2 border-b border-line bg-green-50 px-4 py-2 text-[10px] font-black tracking-wide text-success; }
+  .live-pulse-dot { @apply size-2 rounded-full bg-success; animation: status-pulse 1.6s ease-in-out infinite; }
+  .active-route-sign { @apply grid grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 py-5; }
+  .active-stop-block { @apply flex min-w-0 flex-col; }
+  .stop-role, .timer-title, .reminder-label { @apply text-[9px] font-black tracking-wide text-muted; }
+  .active-stop-name { @apply truncate text-sm font-black text-ink; }
+  .active-direction-arrow svg { @apply size-5 text-brand-bright; }
+  .active-timer-display-box { @apply border-y border-line bg-canvas px-4 py-4 text-center; }
+  .timer-digits { @apply my-1 font-mono text-3xl font-black tabular-nums text-brand; }
+  .timer-started-sub { @apply text-[10px] text-muted; }
+  .active-vehicle-reminder { @apply grid grid-cols-1 divide-y divide-line border-b border-line px-4 sm:grid-cols-2 sm:divide-x sm:divide-y-0; }
+  .reminder-row { @apply flex items-center justify-between gap-3 px-2 py-3 text-xs; }
+  .active-actions-row { @apply grid grid-cols-[1fr_auto] gap-2 p-4; }
+  .btn-action-cancel-trip, .btn-transit-secondary, .btn-transit-danger { @apply inline-flex min-h-12 items-center justify-center border border-line px-4 text-xs font-black tracking-wide text-muted hover:bg-slate-50; }
+  .btn-transit-danger { @apply border-discount text-discount hover:bg-red-50; }
+  .setup-header, .history-header { @apply flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3; }
+  .setup-title, .history-title { @apply m-0 text-sm font-black tracking-wide text-brand; }
+  .setup-jeep-badge { @apply bg-sky-50 px-2 py-1 text-[9px] font-black text-brand; }
+  .setup-form-body { @apply flex flex-col gap-4 p-4; }
+  .form-group { @apply flex flex-col gap-1.5; }
+  .flex-1 { @apply min-w-0 flex-1; }
+  .form-label, .wallet-input-label { @apply text-[9px] font-black tracking-wide text-muted; }
+  .form-input, .form-select, .wallet-num-input { @apply min-h-11 w-full border border-line bg-white px-3 text-sm text-ink placeholder:text-slate-400 focus:border-brand-bright focus:outline-none focus:ring-2 focus:ring-sky-100; }
+  .form-row-stations { @apply flex items-end gap-2; }
+  .wallet-setup-card { @apply border-y border-line bg-canvas; }
+  .wallet-card-header { @apply flex items-center justify-between gap-3 border-b border-line px-3 py-2; }
+  .wallet-header-title { @apply text-[10px] font-black tracking-wide text-brand; }
+  .wallet-header-sub, .formatted-cash-badge { @apply text-[9px] font-bold text-muted; }
+  .wallet-inputs-grid { @apply grid grid-cols-2 divide-x divide-line; }
+  .wallet-input-group { @apply p-3; }
+  .history-title-wrap { @apply flex flex-col; }
+  .history-sub { @apply text-[9px] text-muted; }
+  .history-filter-pills { @apply flex max-w-full overflow-x-auto; }
+  .trip-filter-pill { @apply min-h-10 shrink-0 border-b-2 border-transparent px-3 text-[9px] font-black text-muted hover:bg-slate-50 hover:text-brand; }
+  .trip-filter-pill.active { @apply border-brand-bright bg-sky-50 text-brand; }
+  .history-list-scroll { @apply max-h-[720px] overflow-y-auto; }
+  .trip-history-card { @apply grid grid-cols-[8rem_minmax(0,1fr)_9rem_auto] items-center gap-3 border-b border-line px-4 py-3 last:border-b-0 hover:bg-slate-50; }
+  .trip-card-time-col, .trip-card-route-col, .trip-card-earnings-col { @apply min-w-0; }
+  .trip-time-range, .trip-route-display { @apply flex items-center gap-2 text-xs font-bold text-ink; }
+  .trip-duration-badge { @apply mt-1 text-[9px] font-black text-muted; }
+  .trip-route-display strong { @apply truncate; }
+  .trip-route-display .arrow-svg { @apply size-4 shrink-0 text-brand-bright; }
+  .trip-vehicle-sub { @apply mt-1 truncate text-[9px] text-muted; }
+  .trip-card-earnings-col { @apply text-right; }
+  .earning-cash, .earning-coins { @apply text-xs font-black tabular-nums; }
+  .earning-coins.positive { @apply text-brand-bright; }
+  .earning-coins.negative { @apply text-warning; }
+  .trip-card-actions-col { @apply flex gap-1; }
+  .btn-trip-action { @apply grid size-10 place-items-center border border-line text-muted hover:border-brand hover:bg-sky-50 hover:text-brand; }
+  .btn-trip-action span { @apply sr-only; }
+  .btn-trip-action svg { @apply size-4; }
+  .btn-del-trip:hover { @apply border-discount bg-red-50 text-discount; }
+  .empty-history-notice { @apply flex min-h-52 flex-col items-center justify-center gap-2 p-6 text-center; }
+  .empty-icon-svg { @apply size-8 text-slate-300; }
+  .empty-title { @apply text-xs font-black tracking-wide text-ink; }
+  .empty-sub { @apply max-w-md text-xs leading-relaxed text-muted; }
+  .local-privacy-footer-banner { @apply flex gap-3 border-l-4 border-brand bg-sky-50 p-4; }
+  .privacy-icon-side { @apply grid size-9 shrink-0 place-items-center bg-brand text-white; }
+  .privacy-icon-side svg { @apply size-4; }
+  .privacy-text-side { @apply flex flex-col gap-1; }
+  .privacy-bold-title { @apply text-[10px] font-black tracking-wide text-brand; }
+  .privacy-copy { @apply m-0 text-xs leading-relaxed text-muted; }
+
+  /* Trip dialogs */
+  .jeep-options-grid { @apply grid grid-cols-1 gap-2 sm:grid-cols-2; }
+  .jeep-setup-item { @apply flex w-full cursor-pointer items-center gap-3 border border-line p-3 text-left hover:border-brand; }
+  .jeep-setup-item.selected { @apply border-brand bg-sky-50; }
+  .transit-radio-indicator { @apply block size-4 rounded-full border-2 border-slate-400 bg-white; }
+  .jeep-setup-item.selected .transit-radio-indicator { @apply border-[5px] border-brand; }
+  .jeep-item-info { @apply flex flex-col; }
+  .jeep-item-name { @apply text-xs font-black text-ink; }
+  .jeep-item-cap { @apply text-[9px] text-muted; }
+  .end-trip-route-banner { @apply border-l-4 border-brand bg-sky-50 p-4; }
+  .end-trip-route-banner strong { @apply mt-1 block text-sm text-ink; }
+  .end-trip-baseline-strip { @apply mt-2 text-[10px] text-muted; }
+  .end-trip-preview-grid { @apply grid grid-cols-2 divide-x divide-line border-y border-line; }
+  .preview-col { @apply flex flex-col p-3; }
+  .preview-label, .res-label { @apply text-[9px] font-black tracking-wide text-muted; }
+  .preview-delta { @apply mt-1 text-base font-black tabular-nums text-ink; }
+  .trip-result-summary-card { @apply border-y border-line; }
+  .result-stat-row { @apply flex items-center justify-between gap-3 border-b border-line px-3 py-3 text-sm last:border-b-0; }
+  .res-value-block { @apply flex flex-col items-end; }
+  .res-progression { @apply font-mono text-xs font-bold tabular-nums; }
+  .res-delta-badge { @apply text-[10px] font-black tabular-nums; }
+  .modal-two-btn-row { @apply grid grid-cols-2 gap-2; }
+  .w-full { @apply w-full; }
+  .import-status-sub { @apply text-xs text-muted; }
+
+  .mobile-view-tabs { @apply hidden; }
+  .col-mobile-only, .col-lbl-short, .badge-text-mobile { @apply hidden; }
+}
+
+@media (max-width: 1023px) {
+  .transit-main-content { grid-template-columns: minmax(0, 1fr); }
+  .col-destinations, .col-multiplier, .col-matrix { grid-column: 1; }
+  .trip-history-card { grid-template-columns: minmax(0, 1fr) auto; }
+  .trip-card-time-col, .trip-card-route-col { grid-column: 1; }
+  .trip-card-earnings-col { grid-column: 2; grid-row: 1; }
+  .trip-card-actions-col { grid-column: 2; grid-row: 2; }
+}
+
+@media (max-width: 639px) {
+  .transit-workspace { padding: 0 0 1rem; gap: .5rem; }
+  .companion-module { @apply gap-2; }
+  .station-sign-header { @apply min-h-0 gap-x-3 gap-y-2 px-4 py-2.5; }
+  .brand-station-badge { @apply size-10 text-lg; }
+  .main-title { @apply text-lg; }
+  .system-sub { @apply mt-0.5 text-[8px]; }
+  .effective-tag { display: none; }
+  .companion-primary-nav { order: 3; width: 100%; }
+  .primary-nav-tab { @apply min-h-10 flex-1 py-1; }
+  .btn-header-info { @apply min-h-10; }
+  .line-tabs-group { @apply w-full overflow-x-auto whitespace-nowrap; scrollbar-width: none; }
+  .line-tabs-group::-webkit-scrollbar { display: none; }
+  .transit-line-tab { @apply min-h-12 min-w-max shrink-0 gap-1.5 px-3; }
+  .line-tab-label { @apply text-[10px]; }
+  .route-name-full { @apply hidden; }
+  .route-name-mobile { @apply inline; }
+  .line-code-badge { @apply size-7; }
+  .direction-control-panel, .current-trip-section, .horizontal-diagram-section { @apply hidden; }
+
+  .mobile-route-controller { @apply block border-t border-line bg-surface px-4 py-3; }
+  .mobile-route-heading { @apply flex items-center justify-between gap-3; }
+  .mobile-route-identity { @apply flex min-w-0 items-center gap-2; }
+  .mobile-route-identity strong { @apply truncate text-[11px] font-black tracking-[.05em] text-ink; }
+  .mobile-route-code { @apply grid size-8 shrink-0 place-items-center text-[10px] font-black text-white; }
+  .mobile-route-reverse { @apply inline-flex min-h-9 shrink-0 items-center gap-1.5 border border-line px-2.5 text-[9px] font-black tracking-wide text-brand hover:bg-sky-50; }
+  .mobile-route-reverse svg { @apply size-3.5; }
+  .mobile-journey-summary { @apply mt-2 flex flex-col border-l-2 pl-3; border-color: var(--route-color); }
+  .mobile-stop-summary { @apply flex flex-col; }
+  .mobile-stop-summary strong { @apply text-xs font-black leading-tight text-ink; }
+  .mobile-stop-summary span { @apply mt-0.5 text-[8px] font-black tracking-[.1em] text-muted; }
+  .mobile-stop-summary.selected strong { color: var(--route-color); }
+  .mobile-journey-arrow { @apply my-0.5 ml-1 size-3.5 text-muted; }
+  .mobile-fare-summary { @apply mt-2 grid grid-cols-2 divide-x divide-line border-t border-line pt-2; }
+  .mobile-fare-summary > div { @apply flex items-end justify-between gap-2 pr-3; }
+  .mobile-fare-summary > div + div { @apply pr-0 pl-3; }
+  .mobile-fare-summary span { @apply text-[8px] font-black tracking-[.08em] text-muted; }
+  .mobile-fare-summary strong { @apply text-xl leading-none font-black tabular-nums text-ink; }
+  .mobile-fare-summary .mobile-discount-fare strong { @apply text-discount; }
+
+  .mobile-view-tabs { @apply flex gap-0 border-y border-line bg-surface px-0; }
+  .mobile-tab-btn { @apply inline-flex min-h-10 flex-1 items-center justify-center gap-1 border-b-3 border-transparent bg-surface px-2 text-[9px] font-black text-muted; }
+  .mobile-tab-btn.active { @apply border-brand-bright bg-sky-50 text-brand; }
+  .mobile-tab-btn svg { @apply size-4; }
+  .transit-main-content { @apply gap-0; }
+  .transit-main-content .board-column { display: none; }
+  .transit-main-content[data-mobile-view="destinations"] .col-destinations,
+  .transit-main-content[data-mobile-view="multiplier"] .col-multiplier,
+  .transit-main-content[data-mobile-view="matrix"] .col-matrix { display: block; }
+  .col-mobile-only, .col-lbl-short, .badge-text-mobile { display: inline-flex; }
+  .col-desktop-only, .col-lbl-full, .badge-text-full { display: none !important; }
+  .signage-table-card { @apply border-t-0; }
+  .signage-card-header { @apply min-h-14 px-3 py-2.5; }
+  .card-title { @apply text-xs; }
+  .card-sub { @apply text-[8px]; }
+  .legend-row, .multiplier-legend-box, .matrix-key { @apply hidden; }
+
+  .destination-fare-table { table-layout: fixed; }
+  .destination-fare-table th, .destination-fare-table td { @apply border-r-0; }
+  .destination-fare-table th { @apply py-2; }
+  .destination-fare-table .th-reg, .destination-fare-table .th-disc,
+  .destination-fare-table .td-reg, .destination-fare-table .td-disc { width: 4.25rem; padding-left: .375rem; padding-right: .375rem; }
+  .destination-fare-table .td-station { @apply relative table-cell py-2.5 pr-2 pl-7 align-middle; }
+  .destination-fare-table .dest-indicator { @apply absolute left-3 top-1/2 -translate-y-1/2; }
+  .destination-fare-table .dest-text-wrap { @apply block; }
+  .destination-row.is-selected-destination { box-shadow: inset 3px 0 0 var(--route-color); }
+  .destination-row.is-selected-destination td { border-bottom-color: var(--color-line); }
+
+  .multiplier-table, .multiplier-table tbody, .multiplier-table tr, .multiplier-table td { @apply block w-full; }
+  .multiplier-table thead { @apply hidden; }
+  .multiplier-table tbody { @apply divide-y divide-line; }
+  .multiplier-table .multiplier-row { @apply py-1; }
+  .multiplier-table .td-base { @apply flex w-full items-center justify-between gap-3 border-0 px-4 py-2.5; }
+  .multiplier-table .base-fare-info { @apply flex-row items-center gap-2; }
+  .multiplier-table .base-amount { @apply text-lg; }
+  .multiplier-table .td-pax { @apply flex w-full items-center justify-between border-r-0 border-b-0 border-t border-slate-100 px-4 py-2 text-right font-sans text-sm; }
+  .multiplier-table .td-pax::before { content: attr(data-label); @apply text-[10px] font-bold tracking-wide text-muted; }
+  .multiplier-table .td-pax.highlight-5p { @apply bg-transparent; }
+  .multiplier-table .active-reg-row { box-shadow: inset 3px 0 0 var(--route-color); }
+  .multiplier-table .active-disc-row { box-shadow: inset 3px 0 0 var(--color-discount); }
+  .multiplier-table .active-reg-row.active-disc-row { box-shadow: inset 3px 0 0 var(--color-warning); }
+
+  .matrix-overflow-cue { @apply block border-b border-line bg-sky-50 px-3 py-1.5 text-center text-[8px] font-black tracking-[.12em] text-brand; }
+  .matrix-overflow-cue[hidden] { display: none; }
+  .matrix-scroll-pane { @apply max-h-[72vh]; }
+  .matrix-sticky-corner, .matrix-dest-header { @apply min-w-36; }
+
+  .transit-modal-overlay { @apply p-2; }
+  .transit-modal-container { max-height: 96vh; }
+  .modal-signage-body { @apply px-4 py-4; }
+  .discord-community-banner, .doc-section-header { @apply flex-col items-stretch; }
+  .btn-join-grey { @apply justify-center; }
+  .info-modal-footer { @apply flex-wrap; }
+  .trips-operator-strip { @apply mx-0; }
+  .metrics-grid { @apply grid-cols-2; }
+  .active-route-sign { @apply gap-2; }
+  .form-row-stations { @apply items-stretch; }
+  .form-row-stations .btn-reverse-stops { @apply mt-5 px-2; }
+  .trip-history-card { @apply px-3; }
+
+  .transit-board-footer { @apply px-4 py-3; }
+  .footer-meta-block { @apply gap-1; }
+  .footer-brand-row, .footer-disclaimer-pill-row, .footer-legal-nav { @apply gap-x-1.5 gap-y-0; }
+  .footer-sub-text, .footer-author-text { @apply text-[10px]; }
+  .footer-nav-link, .footer-discord-link { @apply min-h-8 text-[10px]; }
+}
+
+@media (max-width: 419px) {
+  .btn-header-info { @apply px-2; }
+  .btn-header-info span { @apply sr-only; }
+  .modal-footer-note { @apply hidden; }
+}
+
+@media print {
+  .station-sign-header, .line-selector-nav, .mobile-view-tabs, .transit-board-footer,
+  .btn-reverse-route, .trips-strip-actions, .trip-card-actions-col { display: none !important; }
+  body, .transit-workspace { background: white !important; }
+  .transit-workspace { max-width: none; padding: 0; }
+}
+
+@keyframes status-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: .45; transform: scale(.75); }
+}
+
+@keyframes station-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--route-color) 25%, transparent); }
+  50% { box-shadow: 0 0 0 6px transparent; }
+}

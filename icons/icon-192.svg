@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" width="192" height="192" role="img" aria-labelledby="title">
+  <title id="title">Pamasahe station-sign icon</title>
+  <rect width="192" height="192" rx="32" fill="#123b66"/>
+  <rect x="16" y="16" width="160" height="160" rx="20" fill="none" stroke="#ffffff" stroke-width="4"/>
+  <text x="96" y="119" font-family="Arial, Helvetica, sans-serif" font-size="92" font-weight="900" fill="#ffffff" text-anchor="middle">P</text>
+  <path d="M48 143h96" stroke="#facc15" stroke-width="6"/>
+  <circle cx="48" cy="143" r="7" fill="#ffffff" stroke="#facc15" stroke-width="4"/>
+  <circle cx="144" cy="143" r="7" fill="#ffffff" stroke="#facc15" stroke-width="4"/>
+</svg>
