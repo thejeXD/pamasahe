@@ -15,16 +15,20 @@
   --color-discount: #c62828;
   --color-success: #177245;
   --color-warning: #ca8a04;
+  --color-kalsada: #f4c430;
+  --color-kalsada-soft: #fff8d8;
+  --color-board: #fffdf5;
   --color-malolos: #0b6fa4;
   --color-balagtas: #15803d;
   --color-guiguinto: #7e22ce;
   --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --font-display: "Arial Narrow", "Bahnschrift Condensed", "Roboto Condensed", Impact, sans-serif;
 }
 
 @layer base {
   html { @apply min-h-full bg-canvas; }
-  body { @apply m-0 min-h-screen bg-canvas font-sans text-ink antialiased; }
+  body { @apply m-0 min-h-screen bg-canvas font-sans text-ink antialiased; background-image: url("../icons/street-pattern.svg"); background-size: 760px 360px; }
   button, input, select { font: inherit; }
   button { @apply touch-manipulation; }
   :focus-visible { @apply outline-3 outline-offset-2 outline-brand-bright; }
@@ -36,13 +40,19 @@
   .companion-module { @apply flex flex-col gap-4; }
 
   /* Product header */
-  .station-sign-header { @apply flex min-h-20 flex-wrap items-center gap-x-8 gap-y-3 border-b border-line bg-surface px-4 py-3 sm:px-6 lg:flex-nowrap; }
+  .station-sign-header { @apply relative isolate flex min-h-20 flex-wrap items-center gap-x-8 gap-y-3 overflow-hidden border-b border-line bg-surface px-4 py-3 sm:px-6 lg:flex-nowrap; }
+  .station-sign-header > :not(.header-jeepney-motif) { @apply relative z-10; }
+  .header-jeepney-motif { @apply pointer-events-none absolute -right-2 bottom-[-2.4rem] w-64 opacity-[.055]; }
   .signage-brand { @apply flex shrink-0 items-center gap-3; }
-  .brand-station-badge { @apply grid size-11 place-items-center bg-brand text-xl font-black text-white; }
+  .brand-station-badge { @apply relative grid size-11 place-items-center bg-brand text-xl font-black text-white; }
+  .brand-station-badge::before { content: ""; @apply absolute right-1 bottom-1 left-1 h-1 bg-kalsada; }
+  .brand-station-badge::after { content: "01"; @apply absolute top-1 right-1 text-[5px] font-black tracking-normal text-white/65; }
   .operator-badge { @apply inline-flex min-h-7 items-center bg-brand px-2.5 text-[11px] font-black tracking-[.16em] text-white; }
   .signage-title-wrap { @apply flex flex-col; }
   .main-title { @apply m-0 text-xl leading-none font-black tracking-[.12em] text-brand sm:text-2xl; }
-  .system-sub { @apply mt-1 text-[9px] font-bold tracking-[.12em] text-muted sm:text-[10px]; }
+  .system-sub { @apply mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[9px] font-bold tracking-[.12em] text-muted sm:text-[10px]; }
+  .brand-kalsada-tag { @apply inline-flex items-center gap-1 font-black text-brand; }
+  .brand-kalsada-tag::before { content: ""; @apply block size-1.5 bg-kalsada; }
   .companion-primary-nav { @apply order-3 flex w-full self-stretch sm:w-auto lg:order-none lg:ml-auto; }
   .primary-nav-tab { @apply relative inline-flex min-h-11 flex-1 items-center justify-center gap-2 border-b-2 border-transparent px-4 text-xs font-black tracking-[.08em] text-muted transition hover:bg-slate-50 hover:text-brand lg:flex-none; }
   .primary-nav-tab.active { @apply border-brand-bright bg-sky-50 text-brand; }
@@ -55,12 +65,18 @@
 
   /* Route controls */
   .line-selector-nav { @apply border-y border-line bg-surface; }
-  .line-tabs-group { @apply flex overflow-x-auto; }
-  .transit-line-tab { @apply inline-flex min-h-14 min-w-fit flex-1 items-center justify-center gap-2 border-b-3 border-transparent px-4 text-xs font-extrabold tracking-[.04em] text-muted transition hover:bg-slate-50 hover:text-ink; }
-  .transit-line-tab.active { @apply bg-slate-50 text-ink; }
-  .transit-line-tab.active[data-line="malolos"] { @apply border-malolos; }
-  .transit-line-tab.active[data-line="balagtas"] { @apply border-balagtas; }
-  .transit-line-tab.active[data-line="guiguinto"] { @apply border-guiguinto; }
+  .line-tabs-group { @apply flex gap-3 overflow-x-auto bg-canvas/70 p-3; }
+  .transit-line-tab { @apply relative grid min-h-22 min-w-52 flex-1 grid-cols-[auto_1fr] items-center gap-3 overflow-hidden border border-line bg-board px-4 py-3 text-left text-ink transition hover:border-slate-400; }
+  .transit-line-tab.active { @apply -translate-y-0.5 border-brand-strong ring-2 ring-brand-strong/10; }
+  .transit-line-tab[data-line="malolos"] { --placard-color: var(--color-malolos); }
+  .transit-line-tab[data-line="balagtas"] { --placard-color: var(--color-balagtas); }
+  .transit-line-tab[data-line="guiguinto"] { --placard-color: var(--color-guiguinto); }
+  .route-placard-code { @apply absolute top-2 left-2 grid size-6 place-items-center text-[9px] font-black text-white; background: var(--placard-color); }
+  .route-placard-copy { @apply col-span-2 flex min-w-0 flex-col items-center justify-center pt-2 text-center; }
+  .route-placard-destination { font-family: var(--font-display); font-stretch: condensed; @apply text-2xl leading-none font-black tracking-[.08em] text-brand-strong; }
+  .route-placard-corridor { @apply mt-1 text-[8px] font-black tracking-[.14em] text-muted; }
+  .route-placard-strip { @apply absolute right-0 bottom-0 left-0 h-1.5; background: var(--placard-color); }
+  .transit-line-tab.active .route-placard-destination { color: var(--placard-color); }
   .line-code-badge, .signage-badge, .line-badge-sm { @apply grid size-8 shrink-0 place-items-center text-[11px] font-black tracking-wide text-white; }
   .route-name-mobile, .mobile-route-controller { @apply hidden; }
   .ml-badge { @apply bg-malolos; }
@@ -69,21 +85,23 @@
   .direction-control-panel { @apply flex flex-col items-stretch justify-between gap-3 border-t border-line px-4 py-3 sm:flex-row sm:items-center; }
   .direction-display-block { @apply flex min-w-0 items-center gap-3; }
   .direction-titles { @apply flex min-w-0 flex-col; }
-  .dir-line-text { @apply truncate text-sm font-black tracking-[.04em] text-ink sm:text-base; }
-  .origin-locked-indicator { @apply mt-0.5 text-[10px] font-bold tracking-[.08em] text-muted; }
+  .dir-line-text { font-family: var(--font-display); font-stretch: condensed; @apply truncate text-base font-black tracking-[.07em] text-ink sm:text-lg; }
+  .origin-locked-indicator { @apply mt-0.5 inline-flex items-center gap-1.5 text-[10px] font-bold tracking-[.08em] text-muted; }
+  .origin-locked-indicator::before { content: ""; @apply block h-1 w-3 bg-kalsada; }
   .origin-locked-indicator strong { @apply text-brand; }
   .btn-reverse-route, .btn-reverse-stops { @apply inline-flex min-h-11 shrink-0 items-center justify-center gap-2 border border-line bg-surface px-3 text-xs font-black tracking-wide text-brand hover:border-brand hover:bg-sky-50; }
   .btn-reverse-route svg, .btn-reverse-stops svg { @apply size-4; }
 
   /* Current fare information strip */
   .current-trip-section { @apply bg-canvas; }
-  .current-trip-sign { @apply flex items-stretch justify-between gap-4 border-l-4 border-line bg-surface px-4 py-3; border-left-color: var(--line-accent); }
+  .current-trip-sign { @apply relative flex items-stretch justify-between gap-4 border border-line bg-board px-4 py-3; border-left: 5px solid var(--line-accent); box-shadow: inset 0 2px 0 var(--color-brand-strong); }
   .trip-sign-left { @apply flex min-w-0 flex-1 items-center gap-3; }
-  .trip-tag-pill { @apply hidden text-[9px] font-black tracking-[.14em] text-muted xl:inline; }
+  .trip-tag-pill { @apply hidden items-center gap-1.5 text-[9px] font-black tracking-[.14em] text-muted xl:inline-flex; }
+  .trip-tag-pill::before { content: ""; @apply block size-1.5 bg-kalsada; }
   .trip-line-pill { @apply inline-flex min-h-7 items-center px-2 text-[10px] font-black text-white; }
   .trip-sign-route { @apply flex min-w-0 flex-1 items-center gap-2; }
   .sign-station { @apply inline-flex min-w-0 items-center gap-2 text-xs font-bold text-muted sm:text-sm; }
-  .sign-station strong { @apply truncate; }
+  .sign-station strong { font-family: var(--font-display); font-stretch: condensed; @apply truncate text-base tracking-[.035em]; }
   .sign-station.origin strong, .sign-station.dest .dest-strong { @apply text-ink; }
   .sign-bullet { @apply size-2.5 shrink-0 rounded-full border-2 border-brand; }
   .sign-bullet.origin-bullet { @apply bg-surface; }
@@ -98,6 +116,7 @@
 
   /* Specialized horizontal route diagram */
   .horizontal-diagram-section { @apply overflow-hidden border-y border-line bg-surface px-4 py-3; }
+  .kalsada-road-divider { @apply h-3 opacity-70; background: url("../icons/road-marking.svg") repeat-x center / 240px 12px; }
   .diagram-scroll-container { @apply overflow-x-auto pb-1; }
   .transit-diagram-wrapper { @apply relative min-w-[900px] px-8 pt-7 pb-2; }
   .diagram-track-bar { @apply absolute top-[43px] right-[70px] left-[70px] h-1; }
@@ -126,12 +145,20 @@
   .col-multiplier { @apply lg:col-span-7; }
   .col-matrix { @apply lg:col-span-12; }
   .signage-table-card { @apply overflow-hidden border-y border-line bg-surface; }
+  .fare-board-frame { @apply relative border border-line bg-board; }
+  .fare-board-frame::before, .fare-board-frame::after { content: ""; @apply pointer-events-none absolute top-2 z-30 size-1 rounded-full bg-slate-400/50; }
+  .fare-board-frame::before { @apply left-2; }
+  .fare-board-frame::after { @apply right-2; }
+  .fare-board-frame .transit-table { @apply bg-board; }
+  .fare-board-frame .transit-table th { background-color: #f7f4e9; }
   .signage-card-header { @apply flex min-h-16 flex-wrap items-center justify-between gap-3 border-t-4 border-line px-4 py-3; }
   .signage-card-header.yellow-header { @apply border-warning; }
   .header-left { @apply flex items-center gap-3; }
   .line-badge-sm { @apply size-7; }
-  .card-title { @apply m-0 text-sm font-black tracking-[.05em] text-ink; }
+  .card-title { font-family: var(--font-display); font-stretch: condensed; @apply m-0 text-base font-black tracking-[.065em] text-ink; }
   .card-sub { @apply mt-0.5 block text-[10px] font-medium text-muted; }
+  .board-header-meta { @apply ml-auto flex flex-col items-end gap-1.5; }
+  .board-reference { @apply bg-brand-strong px-2 py-1 text-[7px] font-black tracking-[.14em] text-white; }
   .legend-row, .multiplier-legend-box, .matrix-key { @apply flex flex-wrap items-center gap-2 text-[9px] font-bold tracking-wide text-muted; }
   .legend-box { @apply border border-line px-2 py-1; }
   .legend-reg { @apply text-ink; }
@@ -154,9 +181,10 @@
   .dest-indicator.active { color: var(--route-color); }
   .dest-text-wrap { @apply min-w-0; }
   .dest-title-line { @apply flex flex-wrap items-center gap-1.5; }
-  .dest-name { @apply font-bold text-ink; }
+  .dest-name { font-family: var(--font-display); font-stretch: condensed; @apply text-base font-black tracking-[.025em] text-ink; }
   .tag-hub, .dest-code-pill, .fare-role-tag, .fare-match-badge, .badge-selected-tag { @apply inline-flex items-center px-1.5 py-0.5 text-[8px] leading-none font-black tracking-wide; }
-  .tag-hub, .dest-code-pill { @apply bg-slate-100 text-muted; }
+  .dest-code-pill { @apply bg-slate-100 text-muted; }
+  .tag-hub { @apply bg-kalsada-soft text-brand-strong; }
   .badge-selected-tag { @apply mt-1 text-white; }
   .td-code { @apply text-center font-mono text-xs font-bold text-muted; }
   .td-reg, .td-disc { @apply text-right; }
@@ -164,8 +192,9 @@
   .reg-num { @apply text-ink; }
   .disc-num { @apply text-discount; }
   .destination-row { @apply cursor-pointer; }
-  .destination-row.is-selected-destination { background: color-mix(in srgb, var(--route-color) 8%, white); }
-  .destination-row.is-selected-destination td { border-bottom-color: var(--route-color); }
+  .destination-row.is-selected-destination { background: color-mix(in srgb, var(--route-color) 8%, var(--color-board)); box-shadow: inset 4px 0 0 var(--route-color); }
+  .destination-row.is-selected-destination td { border-block-color: var(--route-color); }
+  .destination-row.is-selected-destination .dest-name { color: var(--route-color); letter-spacing: .06em; }
 
   /* Passenger multiplier */
   .th-base { width: 32%; }
@@ -191,12 +220,15 @@
   .matrix-overflow-cue { @apply hidden; }
   .full-matrix-table { @apply min-w-max; }
   .full-matrix-table thead th { @apply sticky top-0 z-20 bg-brand text-center text-white; }
+  .fare-board-frame .full-matrix-table thead th { @apply bg-brand text-white; }
   .matrix-sticky-corner { @apply sticky top-0 left-0 z-30 min-w-44 bg-brand-strong text-left; }
+  .fare-board-frame .full-matrix-table thead .matrix-sticky-corner { @apply bg-brand-strong text-left text-white; }
   .matrix-dest-header { @apply sticky left-0 z-10 min-w-44 border-r border-b border-line bg-slate-50 px-3 py-2 text-left text-[10px] font-black text-ink; }
   .matrix-orig-header { @apply min-w-24 max-w-28 px-2 text-center; }
   .matrix-orig-header.origin-col { @apply bg-brand-bright text-white; }
+  .fare-board-frame .full-matrix-table thead .matrix-orig-header.origin-col { @apply bg-brand-bright text-white; }
   .matrix-fare-cell { @apply min-w-24 cursor-crosshair text-center; }
-  .matrix-dual-fare { @apply flex items-center justify-center gap-1 font-mono text-xs font-bold tabular-nums; }
+  .matrix-dual-fare { @apply flex min-h-9 items-center justify-center gap-1 font-mono text-xs font-bold tabular-nums; }
   .m-reg { @apply text-ink; }
   .m-slash { @apply text-slate-300; }
   .m-disc, .text-discount { @apply text-discount; }
@@ -205,9 +237,114 @@
   .matrix-fare-cell.selected-cell { @apply bg-amber-50 ring-2 ring-inset ring-warning; }
   .dest-row-highlight .matrix-dest-header, .dest-th-highlight { @apply bg-sky-100 text-brand; }
 
+  /* Conductor fare workspace */
+  .fare-mode-toolbar { @apply flex flex-wrap items-center justify-between gap-3 border-y border-line bg-surface px-3 py-2; }
+  .fare-mode-tabs { @apply flex min-w-0 overflow-x-auto border border-line bg-canvas; }
+  .fare-mode-btn { @apply min-h-10 shrink-0 border-r border-line px-4 text-[9px] font-black tracking-[.1em] text-muted last:border-r-0 hover:bg-sky-50 hover:text-brand; }
+  .fare-mode-btn.active { @apply bg-brand text-white; box-shadow: inset 0 -3px 0 var(--color-kalsada); }
+  .fare-toolbar-actions { @apply ml-auto flex flex-wrap items-center justify-end gap-2; }
+  .btn-terminal-fare { @apply min-h-10 border border-brand bg-surface px-3 text-[9px] font-black tracking-[.08em] text-brand hover:bg-sky-50; }
+  .active-drive-context { @apply border-l-3 border-success bg-green-50 px-2 py-1.5 text-[8px] font-black tracking-[.1em] text-success; }
+  .fare-workspace { @apply flex flex-col gap-4; }
+  .fare-mode-content { @apply min-w-0; }
+  .mode-board-header { @apply flex flex-wrap items-end justify-between gap-4 border-t-4 border-brand-strong border-b border-line px-4 py-3; border-top-color: var(--route-color); }
+  .mode-board-header h2 { font-family: var(--font-display); font-stretch: condensed; @apply m-0 text-xl font-black tracking-[.08em] text-brand-strong; }
+  .mode-board-header p { @apply mt-0.5 mb-0 text-[10px] text-muted; }
+  .mode-kicker { @apply mb-1 block text-[7px] font-black tracking-[.16em] text-muted; }
+  .mode-direction-tag { @apply bg-brand-strong px-2 py-1 text-[8px] font-black tracking-[.12em] text-white; }
+  .mode-header-actions { @apply flex items-end gap-2; }
+  .passenger-counter { @apply flex min-w-60 flex-col gap-1; }
+  .passenger-counter > span { @apply text-[7px] font-black tracking-[.13em] text-muted; }
+  .passenger-counter > div { @apply grid grid-cols-5 border border-brand bg-white; }
+  .passenger-counter button { @apply grid min-h-9 place-items-center border-r border-line text-xs font-black text-brand last:border-r-0 hover:bg-sky-50; }
+  .passenger-counter button.selected { @apply bg-brand text-white; box-shadow: inset 0 -3px 0 var(--color-kalsada); }
+
+  .all-fares-grid { @apply grid grid-cols-1 gap-px bg-line sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4; }
+  .fare-origin-group { @apply min-w-0 bg-board; }
+  .fare-origin-group > summary { @apply grid cursor-pointer list-none grid-cols-[auto_1fr_auto_auto] items-center gap-2 border-b border-line bg-slate-50 px-3 py-2; }
+  .fare-origin-group > summary::-webkit-details-marker { display: none; }
+  .fare-origin-group > summary span { @apply text-[7px] font-black tracking-[.14em] text-muted; }
+  .fare-origin-group > summary strong { font-family: var(--font-display); font-stretch: condensed; @apply truncate text-sm font-black tracking-[.05em] text-brand-strong; }
+  .fare-origin-group > summary small { @apply bg-brand px-1.5 py-1 text-[7px] font-black text-white; }
+  .fare-origin-group.current-origin > summary { box-shadow: inset 4px 0 0 var(--route-color); }
+  .fare-group-toggle { @apply hidden text-sm text-brand; }
+  .cheat-column-labels, .cheat-fare-row { @apply grid grid-cols-[minmax(0,1fr)_3.25rem_3.25rem] items-center gap-1; }
+  .cheat-column-labels { @apply border-b border-line px-3 py-1.5 text-[7px] font-black tracking-[.1em] text-muted; }
+  .cheat-column-labels span:not(:first-child) { @apply text-right; }
+  .cheat-fare-row { @apply min-h-10 w-full border-b border-slate-200 px-3 py-1.5 text-left last:border-b-0 hover:bg-sky-50; }
+  .cheat-fare-row:nth-child(even) { @apply bg-white/45; }
+  .cheat-destination { @apply flex min-w-0 items-center gap-2 truncate text-[11px] font-bold text-ink; }
+  .cheat-destination small { @apply inline-flex min-w-6 justify-center bg-slate-100 px-1 py-1 font-mono text-[7px] font-black text-muted; }
+  .cheat-fare-row > strong { @apply border-l border-line pl-2 text-right font-mono text-sm font-black tabular-nums text-ink; }
+  .cheat-fare-row > strong.discount { @apply text-discount; }
+  .cheat-fare-row.selected { @apply bg-kalsada-soft; box-shadow: inset 3px 0 0 var(--route-color); }
+
+  .fare-stop-select { @apply flex min-w-64 flex-col gap-1 border border-line bg-white px-3 py-2; }
+  .fare-stop-select > span { @apply text-[8px] font-black tracking-[.13em] text-muted; }
+  .fare-stop-select > select { font-family: var(--font-display); font-stretch: condensed; @apply min-h-10 w-full cursor-pointer border-0 bg-slate-50 px-2 text-sm font-black tracking-[.035em] text-ink outline-none focus:ring-2 focus:ring-brand-bright; }
+  .from-stop-selector-wrap { @apply border-b border-line p-4; }
+  .from-stop-selector-wrap .fare-stop-select { @apply max-w-md; }
+  .from-stop-route-line { @apply grid grid-cols-[auto_1fr_auto] items-center gap-3 border-b border-line px-4 py-2 text-[8px] font-black tracking-[.08em] text-muted; }
+  .from-stop-route-line > span:nth-child(2) { @apply h-0.5; background: var(--route-color); }
+  .from-stop-route-line strong { @apply text-brand; }
+  .from-stop-table-head, .from-stop-fare-row { @apply grid grid-cols-[minmax(0,1fr)_6rem_6rem] items-center; }
+  .from-stop-table-head { @apply border-b border-line bg-slate-50 px-4 py-2 text-[8px] font-black tracking-[.1em] text-muted; }
+  .from-stop-table-head span:not(:first-child) { @apply text-right; }
+  .from-stop-fare-row { @apply min-h-12 w-full border-b border-line px-4 py-2 text-left last:border-b-0 hover:bg-sky-50; }
+  .from-stop-fare-row.selected { background: color-mix(in srgb, var(--route-color) 8%, var(--color-board)); box-shadow: inset 4px 0 0 var(--route-color); }
+  .from-stop-name { @apply flex min-w-0 items-center gap-2; }
+  .from-stop-name small { @apply bg-slate-100 px-1.5 py-1 font-mono text-[7px] font-black text-muted; }
+  .from-stop-name strong { font-family: var(--font-display); font-stretch: condensed; @apply truncate text-sm font-black tracking-[.035em] text-ink; }
+  .from-stop-regular, .from-stop-discount { @apply text-right font-mono text-base font-black tabular-nums; }
+  .from-stop-discount { @apply text-discount; }
+
+  .quick-stop-route { @apply grid grid-cols-[minmax(0,1fr)_5rem_minmax(0,1fr)] items-center gap-3 p-4; }
+  .quick-stop-route .fare-stop-select { @apply w-full min-w-0; }
+  .quick-route-arrow { @apply flex items-center gap-2 font-black text-brand; }
+  .quick-route-arrow span { @apply h-0.5 flex-1 bg-brand-bright; }
+  .quick-route-arrow b { @apply text-[8px] tracking-[.12em]; }
+  .quick-fare-result { @apply grid grid-cols-2 divide-x divide-line border-y border-line bg-surface; }
+  .quick-fare-result > div { @apply flex min-h-28 flex-col items-center justify-center p-4; }
+  .quick-fare-result span { @apply text-[8px] font-black tracking-[.12em] text-muted; }
+  .quick-fare-result strong { @apply mt-1 text-4xl font-black tabular-nums text-ink; }
+  .quick-fare-result .discount strong { @apply text-discount; }
+  .quick-no-fare { @apply border-t border-line p-8 text-center text-xs font-bold text-muted; }
+
+  .matrix-reference-panel { @apply overflow-hidden border border-line bg-surface; }
+  .matrix-reference-panel > summary { @apply flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 py-2 text-brand; }
+  .matrix-reference-panel > summary::-webkit-details-marker { display: none; }
+  .matrix-reference-panel > summary span:first-child { @apply flex flex-col; }
+  .matrix-reference-panel > summary strong { @apply text-xs font-black tracking-[.1em]; }
+  .matrix-reference-panel > summary small { @apply mt-0.5 text-[9px] text-muted; }
+  .matrix-summary-action { @apply text-[8px] font-black tracking-[.1em]; }
+  .matrix-reference-panel[open] .matrix-summary-action { font-size: 0; }
+  .matrix-reference-panel[open] .matrix-summary-action::after { content: "CLOSE REFERENCE"; @apply text-[8px]; }
+  .matrix-selection-result { @apply flex flex-wrap items-center gap-3 border-b border-line bg-kalsada-soft px-4 py-2 text-[10px] text-brand; }
+  .matrix-selection-result > span { @apply mr-auto; }
+  .btn-open-quick { @apply min-h-9 border border-brand bg-white px-3 text-[8px] font-black tracking-wide text-brand hover:bg-sky-50; }
+
+  /* Reusable route-order stop picker */
+  .stop-picker-overlay { @apply fixed inset-0 z-[260] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-[2px]; }
+  .stop-picker-dialog { @apply flex max-h-[80vh] w-full max-w-md flex-col overflow-hidden border border-line bg-surface; }
+  .stop-picker-header { @apply flex items-center justify-between border-b border-line px-4 py-3; }
+  .stop-picker-kicker { @apply text-[7px] font-black tracking-[.16em] text-muted; }
+  .stop-picker-header h2 { font-family: var(--font-display); font-stretch: condensed; @apply m-0 mt-0.5 text-base font-black tracking-[.08em] text-brand; }
+  .stop-picker-close { @apply grid size-10 place-items-center border border-line text-xl leading-none text-muted hover:border-brand hover:text-brand; }
+  .stop-picker-search-wrap { @apply border-b border-line p-3; }
+  .stop-picker-search { @apply min-h-11 w-full border border-line bg-canvas px-3 text-sm text-ink placeholder:text-slate-400 focus:border-brand-bright focus:outline-none focus:ring-2 focus:ring-sky-100; }
+  .stop-picker-list { @apply overflow-y-auto p-2; }
+  .stop-picker-option { @apply grid min-h-12 w-full grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-2 border-b border-line px-2 text-left last:border-b-0 hover:bg-sky-50; }
+  .stop-picker-option > span { @apply grid size-8 place-items-center bg-brand text-[8px] font-black text-white; }
+  .stop-picker-option > strong { @apply truncate text-xs font-black text-ink; }
+  .stop-picker-option > small { @apply text-[8px] font-bold text-muted; }
+  .stop-picker-option.selected { @apply bg-kalsada-soft; box-shadow: inset 3px 0 0 var(--color-kalsada); }
+  .stop-picker-empty { @apply p-6 text-center text-xs text-muted; }
+
   /* Footer and attribution */
-  .transit-board-footer { @apply mt-auto border-t border-line bg-surface px-4 py-5 sm:px-6; }
-  .footer-meta-block { @apply flex flex-col gap-2; }
+  .transit-board-footer { @apply relative mt-auto overflow-hidden border-t border-line bg-surface px-4 py-5 sm:px-6; }
+  .transit-board-footer::before { content: ""; @apply absolute top-0 right-0 left-0 h-1; background: url("../icons/road-marking.svg") repeat-x center / 240px 12px; }
+  .footer-jeepney-motif { @apply pointer-events-none absolute right-6 bottom-[-1.7rem] w-28 opacity-[.055]; }
+  .footer-meta-block { @apply relative z-10 flex flex-col gap-2; }
   .footer-brand-row, .footer-disclaimer-pill-row, .footer-legal-nav { @apply flex flex-wrap items-center gap-x-2 gap-y-1; }
   .footer-brand-title { @apply text-sm font-black tracking-[.12em] text-brand; }
   .footer-sub-text, .footer-author-text { @apply text-xs text-muted; }
@@ -218,6 +355,9 @@
   .footer-nav-link, .footer-discord-link { @apply inline-flex min-h-10 items-center gap-1.5 font-bold text-brand underline-offset-4 hover:underline; }
   .footer-discord-link { @apply text-violet-700; }
   .discord-icon-svg { @apply size-4; }
+  .footer-kalsada-signoff { @apply m-0 mt-1 flex items-center gap-1.5 text-[9px] tracking-wide text-muted; }
+  .footer-kalsada-signoff::before { content: ""; @apply block h-1 w-4 bg-kalsada; }
+  .footer-kalsada-signoff strong { @apply text-brand; }
 
   /* Modal and legal-document system */
   body.modal-open { @apply overflow-hidden; }
@@ -246,6 +386,7 @@
   .strong-disclaimer { @apply mt-2 block text-sm font-bold text-ink; }
   .modal-action-zone { @apply border-t border-line pt-4; }
   .btn-continue-transit, .btn-action-start-trip, .btn-action-end-trip { @apply inline-flex min-h-12 w-full items-center justify-center gap-2 bg-brand px-5 text-xs font-black tracking-[.08em] text-white hover:bg-brand-strong; }
+  .btn-action-start-trip, .btn-action-end-trip { box-shadow: inset 0 -3px 0 var(--color-kalsada); }
   .btn-continue-transit svg, .btn-action-start-trip svg, .btn-action-end-trip svg { @apply size-4; }
   .action-acknowledgement-note { @apply mt-2 block text-center text-[10px] text-muted; }
   .modal-quick-links { @apply flex flex-wrap justify-center gap-x-3 gap-y-1; }
@@ -265,6 +406,11 @@
   .doc-content { @apply text-sm leading-relaxed text-muted; }
   .doc-content p + p { @apply mt-3; }
   .doc-content code { @apply bg-slate-100 px-1 py-0.5 font-mono text-xs text-ink; }
+  .kalsada-signature { @apply mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 border-l-4 border-kalsada bg-kalsada-soft px-3 py-2; }
+  .kalsada-signature span { @apply text-[9px] font-black tracking-[.12em] text-muted; }
+  .kalsada-signature strong { @apply text-xs font-black tracking-[.08em] text-brand; }
+  .kalsada-signature small { @apply text-[8px] font-bold tracking-[.1em] text-muted; }
+  .about-jeepney-motif { @apply float-right mb-4 ml-6 w-64 opacity-[.075]; }
   .doc-subheading { @apply mt-5 mb-2 text-sm font-black text-ink; }
   .features-list, .legal-numbered-list { @apply my-2 space-y-2 pl-5; }
   .legal-numbered-list { @apply list-decimal; }
@@ -281,37 +427,42 @@
   .modal-footer-note { @apply text-[10px] text-muted; }
   .btn-dismiss-dialog { @apply min-h-10 border border-line px-4 text-xs font-black text-brand hover:bg-sky-50; }
 
-  /* My Trips uses dividers and typography instead of dashboard cards */
+  /* My Trips shares the same route-board language as the Fare Guide */
+  #tripsModule { @apply gap-4; }
   .trips-operator-strip { @apply flex flex-col items-stretch justify-between gap-3 border-y border-line bg-surface px-4 py-3 sm:flex-row sm:items-center; }
+  .trips-board-shell { @apply border border-line bg-board; border-top: 4px solid var(--color-brand-strong); }
+  .trips-operator-strip.trips-board-shell { @apply border border-line bg-board; border-top: 4px solid var(--color-brand-strong); }
   .operator-jeep-box, .trips-strip-actions, .trips-date-indicator { @apply flex items-center gap-3; }
   .operator-jeep-details { @apply flex flex-col; }
-  .driver-jeep-name { @apply text-sm font-black text-ink; }
+  .driver-jeep-name { font-family: var(--font-display); font-stretch: condensed; @apply text-base font-black tracking-[.04em] text-brand-strong; }
   .driver-jeep-cap { @apply text-[9px] font-bold tracking-wide text-muted; }
   .btn-change-jeep, .btn-trip-control { @apply inline-flex min-h-10 items-center gap-2 border border-line bg-surface px-3 text-[10px] font-black tracking-wide text-brand hover:border-brand hover:bg-sky-50; }
   .btn-trip-control.text-danger { @apply text-discount hover:border-discount hover:bg-red-50; }
   .action-icon-svg { @apply size-4; }
   .trips-date-indicator { @apply text-[10px] font-black tracking-wide text-muted; }
   .trips-metrics-section { @apply border-y border-line bg-surface; }
-  .metrics-filter-header { @apply flex flex-wrap items-center gap-2 border-b border-line px-4 py-2.5; }
+  .trips-metrics-section.trips-board-shell { @apply border border-line bg-board; border-top: 4px solid var(--color-brand-strong); }
+  .metrics-filter-header { @apply flex flex-wrap items-center gap-2 border-b border-line bg-[#f7f4e9] px-4 py-2.5; }
   .metrics-label-tag, .metrics-disclaimer-sub { @apply text-[9px] font-bold tracking-wide text-muted; }
   .active-filter-badge { @apply bg-brand px-2 py-1 text-[9px] font-black text-white; }
   .metrics-grid { @apply grid grid-cols-2 divide-x divide-y divide-line sm:grid-cols-3 xl:grid-cols-6 xl:divide-y-0; }
-  .metric-card { @apply flex min-h-28 flex-col justify-center px-4 py-3; }
+  .metric-card { @apply flex min-h-28 flex-col justify-center bg-board px-4 py-3; }
   .metric-label, .metric-sub { @apply text-[9px] font-black tracking-[.08em] text-muted; }
-  .metric-value { @apply my-1 text-2xl font-black tabular-nums text-ink; }
+  .metric-value { font-family: var(--font-display); font-stretch: condensed; @apply my-1 text-2xl font-black tracking-[.02em] tabular-nums text-ink; }
   .metric-value.positive, .earning-cash.positive, .preview-delta.positive, .res-delta-badge.positive { @apply text-success; }
   .metric-value.negative, .earning-cash.negative, .preview-delta.negative, .res-delta-badge.negative { @apply text-discount; }
   .trips-main-split { @apply grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]; }
   .trips-column { @apply min-w-0; }
   .trip-active-board, .trip-setup-board, .history-board { @apply border-y border-line bg-surface; }
+  .trip-active-board.trips-board-shell, .trip-setup-board.trips-board-shell, .history-board.trips-board-shell { @apply border border-line bg-board; border-top: 4px solid var(--color-brand-strong); }
   .active-status-bar { @apply flex items-center gap-2 border-b border-line bg-green-50 px-4 py-2 text-[10px] font-black tracking-wide text-success; }
   .live-pulse-dot { @apply size-2 rounded-full bg-success; animation: status-pulse 1.6s ease-in-out infinite; }
-  .active-route-sign { @apply grid grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 py-5; }
+  .active-route-sign { @apply grid grid-cols-[1fr_auto_1fr] items-center gap-3 bg-board px-4 py-5; }
   .active-stop-block { @apply flex min-w-0 flex-col; }
   .stop-role, .timer-title, .reminder-label { @apply text-[9px] font-black tracking-wide text-muted; }
-  .active-stop-name { @apply truncate text-sm font-black text-ink; }
-  .active-direction-arrow svg { @apply size-5 text-brand-bright; }
-  .active-timer-display-box { @apply border-y border-line bg-canvas px-4 py-4 text-center; }
+  .active-stop-name { font-family: var(--font-display); font-stretch: condensed; @apply truncate text-base font-black tracking-[.04em] text-ink; }
+  .active-direction-arrow svg { @apply size-5 -rotate-90 text-brand-bright; }
+  .active-timer-display-box { @apply border-y border-line bg-[#f7f4e9] px-4 py-4 text-center; }
   .timer-digits { @apply my-1 font-mono text-3xl font-black tabular-nums text-brand; }
   .timer-started-sub { @apply text-[10px] text-muted; }
   .active-vehicle-reminder { @apply grid grid-cols-1 divide-y divide-line border-b border-line px-4 sm:grid-cols-2 sm:divide-x sm:divide-y-0; }
@@ -319,16 +470,77 @@
   .active-actions-row { @apply grid grid-cols-[1fr_auto] gap-2 p-4; }
   .btn-action-cancel-trip, .btn-transit-secondary, .btn-transit-danger { @apply inline-flex min-h-12 items-center justify-center border border-line px-4 text-xs font-black tracking-wide text-muted hover:bg-slate-50; }
   .btn-transit-danger { @apply border-discount text-discount hover:bg-red-50; }
-  .setup-header, .history-header { @apply flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3; }
-  .setup-title, .history-title { @apply m-0 text-sm font-black tracking-wide text-brand; }
-  .setup-jeep-badge { @apply bg-sky-50 px-2 py-1 text-[9px] font-black text-brand; }
+  .setup-header, .history-header { @apply flex flex-wrap items-center justify-between gap-3 border-b border-line bg-[#f7f4e9] px-4 py-3; }
+  .setup-title, .history-title { font-family: var(--font-display); font-stretch: condensed; @apply m-0 border-l-3 border-kalsada pl-2 text-base font-black tracking-[.07em] text-brand; }
+  .setup-jeep-badge { @apply bg-brand px-2 py-1 text-[8px] font-black tracking-wide text-white; }
   .setup-form-body { @apply flex flex-col gap-4 p-4; }
   .form-group { @apply flex flex-col gap-1.5; }
   .flex-1 { @apply min-w-0 flex-1; }
   .form-label, .wallet-input-label { @apply text-[9px] font-black tracking-wide text-muted; }
   .form-input, .form-select, .wallet-num-input { @apply min-h-11 w-full border border-line bg-white px-3 text-sm text-ink placeholder:text-slate-400 focus:border-brand-bright focus:outline-none focus:ring-2 focus:ring-sky-100; }
+  .form-helper { @apply m-0 px-3 pb-3 text-[10px] leading-relaxed text-muted; }
+  .player-overview { @apply overflow-hidden; }
+  .player-overview-header { @apply flex flex-wrap items-center justify-between gap-3 border-b border-line bg-[#f7f4e9] px-4 py-3; }
+  .player-current-grid { @apply grid grid-cols-2 divide-x divide-y divide-line sm:grid-cols-4 sm:divide-y-0; }
+  .player-current-grid > div { @apply flex min-h-20 flex-col items-center justify-center p-3 text-center; }
+  .player-current-grid strong { @apply text-xl font-black tabular-nums text-brand-strong; }
+  .player-current-grid span { @apply mt-1 text-[8px] font-black tracking-[.12em] text-muted; }
+  .overview-empty-hint { @apply m-0 border-t border-line bg-sky-50 px-4 py-2 text-[10px] text-brand; }
+  .data-recovery-banner { @apply flex flex-wrap items-center justify-between gap-3 border-l-4 border-discount bg-red-50 p-4; }
+  .data-recovery-banner > div:first-child { @apply flex flex-col gap-1 text-xs text-ink; }
+  .data-recovery-banner > div:last-child { @apply flex flex-wrap gap-2; }
+  .stats-input-grid { @apply grid grid-cols-1 divide-y divide-line sm:grid-cols-2 sm:divide-x sm:divide-y-0; }
+  .stats-input-grid .wallet-input-group:nth-child(n+3) { @apply border-t border-line sm:border-t; }
+  .wallet-input-group small { @apply mt-1 block text-[9px] text-muted; }
+  .wallet-card-header-stacked { @apply flex-col items-start; }
+  .wallet-card-header-stacked .wallet-header-sub { @apply max-w-2xl leading-relaxed; }
+  .direct-passenger-selector { @apply grid grid-cols-5 border border-brand bg-white; }
+  .passenger-choice { @apply min-h-11 border-r border-line text-xs font-black text-brand last:border-r-0 hover:bg-sky-50; }
+  .passenger-choice.active { @apply bg-brand text-white; box-shadow: inset 0 -3px 0 var(--color-kalsada); }
+  .progressive-form-card { @apply border border-line bg-white; }
+  .progressive-form-card > summary { @apply flex min-h-11 cursor-pointer list-none items-center justify-between bg-[#f7f4e9] px-3 text-[10px] font-black tracking-[.1em] text-brand; }
+  .progressive-form-card > summary::-webkit-details-marker { display: none; }
+  .progressive-form-card > summary small { @apply bg-brand px-2 py-1 text-[7px] text-white; }
+  .progressive-form-body { @apply flex flex-col gap-3 border-t border-line p-3; }
+  .staff-toggle { @apply flex min-h-11 cursor-pointer items-center gap-3 border border-line bg-slate-50 px-3 text-xs font-black text-ink; }
+  .staff-toggle input, .inline-check input { @apply size-4 accent-brand; }
+  .staff-fields { @apply flex flex-col gap-2 border-l-3 border-brand-bright bg-sky-50 p-3; }
+  .staff-fields label { @apply text-[8px] font-black tracking-wide text-muted; }
+  .staff-payment-grid, .edit-staff-grid { @apply grid grid-cols-1 gap-2 sm:grid-cols-2; }
+  .staff-cost-total { @apply flex items-center justify-between border-y border-line py-2 text-[9px] font-black tracking-wide text-muted; }
+  .staff-cost-total strong { @apply text-lg text-brand; }
+  .inline-check { @apply mt-2 flex items-center gap-2 text-[9px] text-muted; }
+  .end-staff-treatment { @apply border border-warning bg-amber-50 p-3; }
+  .end-staff-treatment h3 { @apply m-0 text-xs font-black tracking-wide text-ink; }
+  .end-staff-treatment p { @apply my-1 text-[10px] text-muted; }
+  .staff-treatment-row { @apply mt-3 grid grid-cols-1 gap-2 border-t border-amber-200 pt-3 sm:grid-cols-2; }
+  .staff-treatment-row legend { @apply col-span-full flex w-full items-center justify-between text-xs; }
+  .staff-treatment-row label { @apply flex min-h-10 cursor-pointer items-center gap-2 border border-line bg-white px-3 text-[9px] font-black text-brand; }
+  .end-trip-review-table { @apply divide-y divide-line border border-line bg-board; }
+  .end-trip-review-table > div { @apply flex min-h-10 items-center justify-between gap-3 px-3 text-[10px]; }
+  .end-trip-review-table span { @apply font-black tracking-wide text-muted; }
+  .significant-warning { @apply border-l-4 border-warning bg-amber-50 p-3 text-xs font-bold leading-relaxed text-ink; }
+  .import-preview-panel { @apply divide-y divide-line border border-brand bg-sky-50; }
+  .import-preview-panel > strong { @apply block bg-brand px-3 py-2 text-[10px] tracking-wide text-white; }
+  .import-preview-panel > div { @apply flex items-center justify-between gap-3 px-3 py-2 text-[10px]; }
+  .import-preview-panel > div span { @apply font-black text-muted; }
+  .import-preview-panel .form-helper { @apply p-3; }
+  .toast-region { @apply pointer-events-none fixed right-4 bottom-4 z-[400] flex w-[min(24rem,calc(100vw-2rem))] flex-col gap-2; }
+  .app-toast { @apply pointer-events-auto flex items-start justify-between gap-3 border-l-4 border-brand bg-white p-3 text-xs font-bold text-ink shadow-xl; }
+  .app-toast.success { @apply border-success; }
+  .app-toast.error { @apply border-discount; }
+  .app-toast.info { @apply border-brand-bright; }
+  .app-toast button { @apply grid size-6 shrink-0 place-items-center text-base text-muted; }
+  .trip-type-switcher { @apply grid grid-cols-2 border border-line bg-canvas; }
+  .trip-type-btn { @apply min-h-10 border-r border-line text-[9px] font-black tracking-[.1em] text-muted last:border-r-0 hover:bg-sky-50 hover:text-brand; }
+  .trip-type-btn.active { @apply bg-brand text-white; box-shadow: inset 0 -3px 0 var(--color-kalsada); }
+  .stop-picker-field { @apply grid min-h-11 w-full grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-2 border border-line bg-white px-2 text-left hover:border-brand disabled:cursor-default disabled:bg-slate-50; }
+  .stop-picker-field .stop-picker-code { @apply grid size-7 place-items-center bg-brand text-[8px] font-black text-white; }
+  .stop-picker-field strong { @apply truncate text-xs font-black text-ink; }
+  .stop-picker-field .stop-picker-caret { @apply text-xs text-muted; }
+  .stop-picker-field:disabled .stop-picker-caret { @apply invisible; }
   .form-row-stations { @apply flex items-end gap-2; }
-  .wallet-setup-card { @apply border-y border-line bg-canvas; }
+  .wallet-setup-card { @apply border border-line bg-[#f7f4e9]; }
   .wallet-card-header { @apply flex items-center justify-between gap-3 border-b border-line px-3 py-2; }
   .wallet-header-title { @apply text-[10px] font-black tracking-wide text-brand; }
   .wallet-header-sub, .formatted-cash-badge { @apply text-[9px] font-bold text-muted; }
@@ -340,15 +552,23 @@
   .trip-filter-pill { @apply min-h-10 shrink-0 border-b-2 border-transparent px-3 text-[9px] font-black text-muted hover:bg-slate-50 hover:text-brand; }
   .trip-filter-pill.active { @apply border-brand-bright bg-sky-50 text-brand; }
   .history-list-scroll { @apply max-h-[720px] overflow-y-auto; }
-  .trip-history-card { @apply grid grid-cols-[8rem_minmax(0,1fr)_9rem_auto] items-center gap-3 border-b border-line px-4 py-3 last:border-b-0 hover:bg-slate-50; }
+  .trip-history-card { @apply relative grid grid-cols-[8rem_minmax(0,1fr)_9rem_auto] items-center gap-3 border-b border-line px-4 py-3 last:border-b-0 hover:bg-slate-50; }
+  .trip-history-card.ticket-highlight { @apply border-l-2 border-l-kalsada bg-board pl-6; }
+  .trip-history-card.ticket-highlight::before { content: ""; @apply absolute top-1/2 -left-1.5 size-3 -translate-y-1/2 rounded-full border border-line bg-canvas; }
+  .trip-history-card.ticket-highlight::after { content: "TKT " attr(data-trip-serial); @apply absolute top-1.5 left-6 text-[6px] font-black tracking-[.16em] text-muted; }
   .trip-card-time-col, .trip-card-route-col, .trip-card-earnings-col { @apply min-w-0; }
   .trip-time-range, .trip-route-display { @apply flex items-center gap-2 text-xs font-bold text-ink; }
   .trip-duration-badge { @apply mt-1 text-[9px] font-black text-muted; }
-  .trip-route-display strong { @apply truncate; }
+  .trip-route-display strong { font-family: var(--font-display); font-stretch: condensed; @apply truncate text-sm tracking-[.035em]; }
   .trip-route-display .arrow-svg { @apply size-4 shrink-0 text-brand-bright; }
   .trip-vehicle-sub { @apply mt-1 truncate text-[9px] text-muted; }
+  .trip-passenger-sub { @apply mt-1 text-[8px] font-black tracking-wide text-brand; }
   .trip-card-earnings-col { @apply text-right; }
   .earning-cash, .earning-coins { @apply text-xs font-black tabular-nums; }
+  .earning-adjusted { @apply mt-1 text-xs font-black tabular-nums; }
+  .earning-adjusted.positive { @apply text-success; }
+  .earning-adjusted.negative { @apply text-discount; }
+  .trip-staff-lines, .trip-optional-lines { @apply mt-1 flex flex-wrap justify-end gap-x-2 text-[8px] font-bold text-muted; }
   .earning-coins.positive { @apply text-brand-bright; }
   .earning-coins.negative { @apply text-warning; }
   .trip-card-actions-col { @apply flex gap-1; }
@@ -358,7 +578,9 @@
   .btn-del-trip:hover { @apply border-discount bg-red-50 text-discount; }
   .empty-history-notice { @apply flex min-h-52 flex-col items-center justify-center gap-2 p-6 text-center; }
   .empty-icon-svg { @apply size-8 text-slate-300; }
+  .empty-jeepney-motif { @apply w-32 opacity-20; }
   .empty-title { @apply text-xs font-black tracking-wide text-ink; }
+  .empty-kalsada-line { @apply text-[10px] font-black tracking-wide text-brand; }
   .empty-sub { @apply max-w-md text-xs leading-relaxed text-muted; }
   .local-privacy-footer-banner { @apply flex gap-3 border-l-4 border-brand bg-sky-50 p-4; }
   .privacy-icon-side { @apply grid size-9 shrink-0 place-items-center bg-brand text-white; }
@@ -383,7 +605,11 @@
   .preview-col { @apply flex flex-col p-3; }
   .preview-label, .res-label { @apply text-[9px] font-black tracking-wide text-muted; }
   .preview-delta { @apply mt-1 text-base font-black tabular-nums text-ink; }
-  .trip-result-summary-card { @apply border-y border-line; }
+  .trip-result-summary-card { @apply relative mx-2 border border-dashed border-slate-400 bg-board; }
+  .trip-result-summary-card::before, .trip-result-summary-card::after { content: ""; @apply absolute top-1/2 size-4 -translate-y-1/2 rounded-full border border-line bg-surface; }
+  .trip-result-summary-card::before { @apply -left-2.5; }
+  .trip-result-summary-card::after { @apply -right-2.5; }
+  .ticket-reference-row { @apply flex items-center justify-between border-b border-dashed border-slate-400 bg-kalsada-soft px-3 py-2 text-[8px] font-black tracking-[.14em] text-brand; }
   .result-stat-row { @apply flex items-center justify-between gap-3 border-b border-line px-3 py-3 text-sm last:border-b-0; }
   .res-value-block { @apply flex flex-col items-end; }
   .res-progression { @apply font-mono text-xs font-bold tabular-nums; }
@@ -394,6 +620,12 @@
 
   .mobile-view-tabs { @apply hidden; }
   .col-mobile-only, .col-lbl-short, .badge-text-mobile { @apply hidden; }
+}
+
+@media (min-width: 640px) {
+  .fare-origin-group > .cheat-column-labels { display: grid !important; }
+  .fare-origin-group > .cheat-fare-list { display: block !important; }
+  .fare-origin-group > summary { cursor: default; }
 }
 
 @media (max-width: 1023px) {
@@ -409,40 +641,49 @@
   .transit-workspace { padding: 0 0 1rem; gap: .5rem; }
   .companion-module { @apply gap-2; }
   .station-sign-header { @apply min-h-0 gap-x-3 gap-y-2 px-4 py-2.5; }
+  .header-jeepney-motif { @apply right-0 bottom-[-1.4rem] w-36 opacity-[.045]; }
   .brand-station-badge { @apply size-10 text-lg; }
   .main-title { @apply text-lg; }
   .system-sub { @apply mt-0.5 text-[8px]; }
+  .brand-kalsada-tag { @apply hidden; }
   .effective-tag { display: none; }
   .companion-primary-nav { order: 3; width: 100%; }
   .primary-nav-tab { @apply min-h-10 flex-1 py-1; }
   .btn-header-info { @apply min-h-10; }
-  .line-tabs-group { @apply w-full overflow-x-auto whitespace-nowrap; scrollbar-width: none; }
+  .line-tabs-group { @apply w-full gap-2 overflow-x-auto p-2 whitespace-nowrap; scrollbar-width: none; scroll-snap-type: x mandatory; }
   .line-tabs-group::-webkit-scrollbar { display: none; }
-  .transit-line-tab { @apply min-h-12 min-w-max shrink-0 gap-1.5 px-3; }
-  .line-tab-label { @apply text-[10px]; }
-  .route-name-full { @apply hidden; }
-  .route-name-mobile { @apply inline; }
-  .line-code-badge { @apply size-7; }
+  .transit-line-tab { @apply min-h-18 min-w-44 shrink-0 gap-1 px-3 py-2; scroll-snap-align: start; }
+  .route-placard-code { @apply top-1.5 left-1.5 size-5 text-[7px]; }
+  .route-placard-copy { @apply pt-1; }
+  .route-placard-destination { @apply text-lg tracking-[.07em]; }
+  .route-placard-corridor { @apply mt-0.5 text-[8px] tracking-[.1em]; }
+  .route-placard-strip { @apply h-1; }
   .direction-control-panel, .current-trip-section, .horizontal-diagram-section { @apply hidden; }
 
-  .mobile-route-controller { @apply block border-t border-line bg-surface px-4 py-3; }
+  .mobile-route-controller { @apply block border-t border-line bg-board px-3 py-3; }
   .mobile-route-heading { @apply flex items-center justify-between gap-3; }
   .mobile-route-identity { @apply flex min-w-0 items-center gap-2; }
-  .mobile-route-identity strong { @apply truncate text-[11px] font-black tracking-[.05em] text-ink; }
+  .mobile-route-board-name { @apply flex min-w-0 flex-col; }
+  .mobile-route-identity strong { font-family: var(--font-display); font-stretch: condensed; @apply truncate text-base leading-none font-black tracking-[.07em] text-brand-strong; }
+  .mobile-route-board-name small { @apply mt-1 truncate text-[8px] font-black tracking-[.12em] text-muted; }
   .mobile-route-code { @apply grid size-8 shrink-0 place-items-center text-[10px] font-black text-white; }
   .mobile-route-reverse { @apply inline-flex min-h-9 shrink-0 items-center gap-1.5 border border-line px-2.5 text-[9px] font-black tracking-wide text-brand hover:bg-sky-50; }
   .mobile-route-reverse svg { @apply size-3.5; }
-  .mobile-journey-summary { @apply mt-2 flex flex-col border-l-2 pl-3; border-color: var(--route-color); }
+  .mobile-journey-summary { @apply mt-3 grid grid-cols-[minmax(0,1fr)_3rem_minmax(0,1fr)] items-center gap-2 border-y border-line py-3; }
   .mobile-stop-summary { @apply flex flex-col; }
-  .mobile-stop-summary strong { @apply text-xs font-black leading-tight text-ink; }
-  .mobile-stop-summary span { @apply mt-0.5 text-[8px] font-black tracking-[.1em] text-muted; }
+  .mobile-stop-summary strong { font-family: var(--font-display); font-stretch: condensed; @apply text-base leading-tight font-black tracking-[.025em] text-ink; }
+  .mobile-stop-summary span { @apply mt-0.5 text-[9px] font-black tracking-[.08em] text-muted; }
+  .mobile-stop-summary.selected { @apply text-right; }
   .mobile-stop-summary.selected strong { color: var(--route-color); }
-  .mobile-journey-arrow { @apply my-0.5 ml-1 size-3.5 text-muted; }
+  .mobile-stop-summary .mobile-terminal-marker { @apply ml-1 inline-flex bg-kalsada px-1 py-0.5 text-[7px] text-ink; }
+  .mobile-journey-track { @apply flex items-center; }
+  .mobile-journey-track span { @apply h-0.5 flex-1; background: var(--route-color); }
+  .mobile-journey-track svg { @apply size-4 shrink-0 text-muted; }
   .mobile-fare-summary { @apply mt-2 grid grid-cols-2 divide-x divide-line border-t border-line pt-2; }
   .mobile-fare-summary > div { @apply flex items-end justify-between gap-2 pr-3; }
   .mobile-fare-summary > div + div { @apply pr-0 pl-3; }
-  .mobile-fare-summary span { @apply text-[8px] font-black tracking-[.08em] text-muted; }
-  .mobile-fare-summary strong { @apply text-xl leading-none font-black tabular-nums text-ink; }
+  .mobile-fare-summary span { @apply text-[9px] font-black tracking-[.07em] text-muted; }
+  .mobile-fare-summary strong { @apply text-2xl leading-none font-black tabular-nums text-ink; }
   .mobile-fare-summary .mobile-discount-fare strong { @apply text-discount; }
 
   .mobile-view-tabs { @apply flex gap-0 border-y border-line bg-surface px-0; }
@@ -457,9 +698,12 @@
   .col-mobile-only, .col-lbl-short, .badge-text-mobile { display: inline-flex; }
   .col-desktop-only, .col-lbl-full, .badge-text-full { display: none !important; }
   .signage-table-card { @apply border-t-0; }
+  .fare-board-frame { @apply border-x-0; }
   .signage-card-header { @apply min-h-14 px-3 py-2.5; }
   .card-title { @apply text-xs; }
   .card-sub { @apply text-[8px]; }
+  .board-header-meta { @apply items-start; }
+  .board-reference { @apply px-1.5 text-[6px]; }
   .legend-row, .multiplier-legend-box, .matrix-key { @apply hidden; }
 
   .destination-fare-table { table-layout: fixed; }
@@ -491,6 +735,69 @@
   .matrix-overflow-cue[hidden] { display: none; }
   .matrix-scroll-pane { @apply max-h-[72vh]; }
   .matrix-sticky-corner, .matrix-dest-header { @apply min-w-36; }
+  .fare-board-frame .full-matrix-table thead th { background-color: var(--color-brand) !important; color: #fff !important; @apply px-2 py-3 text-[8px] leading-tight; }
+  .fare-board-frame .full-matrix-table thead .matrix-sticky-corner { background-color: var(--color-brand-strong) !important; color: #fff !important; }
+  .fare-board-frame .full-matrix-table thead .matrix-orig-header.origin-col { background-color: var(--color-brand-bright) !important; color: #fff !important; }
+  .matrix-orig-header { @apply min-w-24 max-w-none whitespace-normal; }
+  .matrix-fare-cell { @apply min-w-24 px-2 py-2.5; }
+  .matrix-dual-fare { @apply min-h-10 text-sm; }
+  .matrix-dest-header { font-family: var(--font-display); font-stretch: condensed; @apply text-[11px] tracking-[.03em]; }
+
+  .fare-mode-toolbar { @apply items-stretch gap-2 px-2; }
+  .fare-mode-tabs { @apply w-full; }
+  .fare-mode-btn { @apply min-h-11 flex-1 px-2 text-[10px]; }
+  .fare-toolbar-actions { @apply ml-0 w-full justify-between; }
+  .active-drive-context { @apply flex-1; }
+  .btn-terminal-fare { @apply hidden; }
+  .fare-workspace { @apply gap-2; }
+  .mode-board-header { @apply items-start px-3 py-2.5; }
+  .mode-board-header h2 { @apply text-xl; }
+  .mode-board-header p { @apply text-xs leading-snug; }
+  .mode-kicker { @apply text-[9px] tracking-[.12em]; }
+  .mode-header-actions { @apply w-full items-end justify-between; }
+  .passenger-counter { @apply w-full min-w-0; }
+  .passenger-counter > span { @apply text-[9px]; }
+  .passenger-counter button { @apply min-h-10; }
+  .mode-direction-tag { @apply self-start text-[9px]; }
+  .all-fares-grid { @apply grid-cols-1; }
+  .fare-origin-group > summary { @apply sticky top-0 z-10 min-h-12 grid-cols-[auto_minmax(0,1fr)_auto_1.25rem] px-3 py-2.5; }
+  .fare-origin-group > summary strong { @apply text-base; }
+  .fare-origin-group > summary small { @apply min-w-7 text-center; }
+  .fare-group-toggle { @apply grid size-5 place-items-center border border-line bg-white text-xs; }
+  .fare-group-toggle::before { content: "+"; }
+  .fare-origin-group[open] .fare-group-toggle::before { content: "−"; }
+  .cheat-column-labels, .cheat-fare-row { grid-template-columns: minmax(0, 1fr) 4rem 4rem; column-gap: 0; }
+  .cheat-column-labels { @apply bg-brand-strong px-3 py-2 text-white; }
+  .cheat-column-labels span:not(:first-child) { @apply border-l border-white/20 pl-2; }
+  .cheat-fare-row { @apply min-h-11 px-3 py-1.5; }
+  .cheat-destination { @apply pr-2 text-xs; }
+  .cheat-destination small { @apply min-w-7 text-[7px]; }
+  .cheat-fare-row > strong { @apply pl-2 text-sm; }
+  .from-stop-selector-wrap { @apply p-3; }
+  .fare-stop-select, .from-stop-selector-wrap .fare-stop-select { @apply w-full max-w-none min-w-0; }
+  .fare-stop-select > span { @apply text-[9px]; }
+  .fare-stop-select > select { @apply min-h-11 text-base; }
+  .from-stop-route-line { @apply px-3 py-2.5 text-[9px]; }
+  .from-stop-table-head, .from-stop-fare-row { grid-template-columns: minmax(0, 1fr) 4.5rem 4.5rem; }
+  .from-stop-table-head, .from-stop-fare-row { @apply px-3; }
+  .from-stop-table-head { @apply text-[9px]; }
+  .from-stop-fare-row { @apply min-h-13; }
+  .from-stop-name strong { @apply text-base; }
+  .from-stop-regular, .from-stop-discount { @apply text-base; }
+  .quick-stop-route { @apply grid-cols-1 gap-2 p-3; }
+  .quick-route-arrow { @apply h-7 px-3; }
+  .quick-route-arrow b { @apply text-[9px]; }
+  .quick-fare-result > div { @apply min-h-24 p-3; }
+  .quick-fare-result span { @apply text-[10px]; }
+  .quick-fare-result strong { @apply text-3xl; }
+  .matrix-reference-panel { @apply border-x-0; }
+  .matrix-selection-result { @apply gap-2 px-3; }
+  .matrix-selection-result > span { @apply w-full; }
+
+  .stop-picker-overlay { @apply items-end p-0; }
+  .stop-picker-dialog { @apply max-h-[86vh] max-w-none rounded-t-xl border-x-0 border-b-0; }
+  .stop-picker-header { @apply relative pt-5; }
+  .stop-picker-header::before { content: ""; @apply absolute top-2 left-1/2 h-1 w-10 -translate-x-1/2 rounded-full bg-slate-300; }
 
   .transit-modal-overlay { @apply p-2; }
   .transit-modal-container { max-height: 96vh; }
@@ -498,18 +805,50 @@
   .discord-community-banner, .doc-section-header { @apply flex-col items-stretch; }
   .btn-join-grey { @apply justify-center; }
   .info-modal-footer { @apply flex-wrap; }
-  .trips-operator-strip { @apply mx-0; }
+  #tripsModule { @apply gap-2; }
+  .player-overview-header { @apply items-stretch px-3 py-2.5; }
+  .player-overview-header > div { @apply min-w-0 flex-1; }
+  .player-overview-header .btn-trip-control { @apply w-full justify-center; }
+  .player-current-grid strong { @apply text-lg; }
+  .data-recovery-banner { @apply items-stretch p-3; }
+  .data-recovery-banner > div:last-child { @apply grid w-full grid-cols-1; }
+  .trips-operator-strip { @apply mx-0 gap-2 px-3 py-2.5; }
+  .operator-jeep-box { @apply grid grid-cols-[auto_minmax(0,1fr)] gap-x-2 gap-y-2; }
+  .operator-jeep-details { @apply min-w-0; }
+  .driver-jeep-name { @apply truncate text-sm; }
+  .btn-change-jeep { @apply col-span-2 justify-center; }
+  .trips-strip-actions { @apply grid grid-cols-2 gap-2; }
+  .trips-date-indicator { @apply col-span-2 min-h-8 justify-center bg-[#f7f4e9] px-2; }
+  .btn-trip-control { @apply justify-center px-2 text-[8px]; }
+  .metrics-filter-header { @apply gap-1.5 px-3 py-2; }
+  .metrics-disclaimer-sub { @apply w-full text-[8px]; }
   .metrics-grid { @apply grid-cols-2; }
+  .metric-card { @apply min-h-20 px-3 py-2; }
+  .metric-label, .metric-sub { @apply text-[7px]; }
+  .metric-value { @apply text-xl; }
+  .trips-main-split { @apply gap-2; }
   .active-route-sign { @apply gap-2; }
-  .form-row-stations { @apply items-stretch; }
-  .form-row-stations .btn-reverse-stops { @apply mt-5 px-2; }
+  .active-stop-name { @apply text-sm; }
+  .setup-header, .history-header { @apply gap-2 px-3 py-2.5; }
+  .setup-form-body { @apply gap-3 p-3; }
+  .stats-input-grid { @apply grid-cols-2; }
+  .stats-input-grid .wallet-input-group { @apply p-2.5; }
+  .staff-treatment-row { @apply grid-cols-1; }
+  .toast-region { @apply right-2 bottom-2 w-[calc(100vw-1rem)]; }
+  .history-filter-pills { @apply w-full; }
+  .trip-filter-pill { @apply flex-1 px-2 text-[8px]; }
+  .form-row-stations { @apply flex-col items-stretch; }
+  .form-row-stations .btn-reverse-stops { @apply mt-0 self-center px-2; }
   .trip-history-card { @apply px-3; }
+  .local-privacy-footer-banner { @apply p-3; }
 
   .transit-board-footer { @apply px-4 py-3; }
   .footer-meta-block { @apply gap-1; }
+  .footer-jeepney-motif { @apply right-2 bottom-[-1rem] w-20 opacity-[.04]; }
   .footer-brand-row, .footer-disclaimer-pill-row, .footer-legal-nav { @apply gap-x-1.5 gap-y-0; }
   .footer-sub-text, .footer-author-text { @apply text-[10px]; }
   .footer-nav-link, .footer-discord-link { @apply min-h-8 text-[10px]; }
+  .about-jeepney-motif { @apply float-none mx-auto mb-3 w-40 opacity-10; }
 }
 
 @media (max-width: 419px) {

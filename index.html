@@ -25,7 +25,10 @@
         <span class="brand-station-badge" aria-hidden="true">P</span>
         <div class="signage-title-wrap">
           <h1 class="main-title">PAMASAHE</h1>
-          <span class="system-sub">DIESEL N STEEL FARE COMPANION</span>
+          <span class="system-sub">
+            <span>DIESEL N STEEL FARE COMPANION</span>
+            <span class="brand-kalsada-tag">PARA SA BIYAHE.</span>
+          </span>
         </div>
       </div>
 
@@ -49,6 +52,7 @@
           <span>ABOUT</span>
         </button>
       </div>
+      <img class="header-jeepney-motif" src="./icons/jeepney-line.svg" alt="" aria-hidden="true">
     </header>
 
     <!-- FARE GUIDE COMPANION MODULE -->
@@ -56,17 +60,29 @@
       <!-- 2. ROUTE LINE NAVIGATION BAR -->
     <nav class="line-selector-nav" aria-label="Transit Line Selector">
       <div class="line-tabs-group" role="tablist" aria-label="Choose transit line">
-        <button type="button" class="transit-line-tab active" data-line="malolos" role="tab" aria-selected="true" aria-label="Malolos Line">
-          <span class="line-code-badge ml-badge">ML</span>
-          <span class="line-tab-label"><span class="route-name-full">MALOLOS LINE</span><span class="route-name-mobile">Malolos</span></span>
+        <button type="button" class="transit-line-tab route-placard active" data-line="malolos" role="tab" aria-selected="true" aria-label="Malolos Line">
+          <span class="route-placard-code">ML</span>
+          <span class="route-placard-copy">
+            <strong class="route-placard-destination">MALOLOS</strong>
+            <span class="route-placard-corridor">BULAKAN ↔ MALOLOS</span>
+          </span>
+          <span class="route-placard-strip" aria-hidden="true"></span>
         </button>
-        <button type="button" class="transit-line-tab" data-line="balagtas" role="tab" aria-selected="false" aria-label="Balagtas Line">
-          <span class="line-code-badge bl-badge">BL</span>
-          <span class="line-tab-label"><span class="route-name-full">BALAGTAS LINE</span><span class="route-name-mobile">Balagtas</span></span>
+        <button type="button" class="transit-line-tab route-placard" data-line="balagtas" role="tab" aria-selected="false" aria-label="Balagtas Line">
+          <span class="route-placard-code">BL</span>
+          <span class="route-placard-copy">
+            <strong class="route-placard-destination">BALAGTAS</strong>
+            <span class="route-placard-corridor">BULAKAN ↔ BALAGTAS</span>
+          </span>
+          <span class="route-placard-strip" aria-hidden="true"></span>
         </button>
-        <button type="button" class="transit-line-tab" data-line="guiguinto" role="tab" aria-selected="false" aria-label="Guiguinto Line">
-          <span class="line-code-badge gl-badge">GL</span>
-          <span class="line-tab-label"><span class="route-name-full">GUIGUINTO LINE</span><span class="route-name-mobile">Guiguinto</span></span>
+        <button type="button" class="transit-line-tab route-placard" data-line="guiguinto" role="tab" aria-selected="false" aria-label="Guiguinto Line">
+          <span class="route-placard-code">GL</span>
+          <span class="route-placard-copy">
+            <strong class="route-placard-destination">GUIGUINTO</strong>
+            <span class="route-placard-corridor">BULAKAN ↔ GUIGUINTO</span>
+          </span>
+          <span class="route-placard-strip" aria-hidden="true"></span>
         </button>
       </div>
 
@@ -79,13 +95,13 @@
           <span class="signage-badge" id="signageLineBadge">ML</span>
           <div class="direction-titles">
             <span class="dir-line-text" id="signageDirectionText">BULAKAN / SAN JOSE ➔ MALOLOS</span>
-            <span class="origin-locked-indicator">ORIGIN (LOCKED): <strong id="lockedOriginText">BULAKAN / SAN JOSE</strong></span>
+            <span class="origin-locked-indicator">DEFAULT BOARDING: <strong id="lockedOriginText">BULAKAN / SAN JOSE</strong></span>
           </div>
         </div>
 
         <button type="button" id="btnReverseDirection" class="btn-reverse-route" title="Reverse Route Direction" aria-label="Reverse Route Direction">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 16V4m0 0L3 8m4-4l4 4m6 4v12m0 0l4-4m-4 4l-4-4"/></svg>
-          <span>REVERSE</span>
+          <span>BALIK BIYAHE</span>
         </button>
       </div>
     </nav>
@@ -100,38 +116,31 @@
       <div id="metroDiagramContainer" class="diagram-scroll-container"></div>
     </section>
 
-    <!-- MOBILE VIEW TABS (Segmented view switcher for mobile driver ergonomics) -->
-    <div class="mobile-view-tabs" role="tablist" aria-label="Mobile View Switcher">
-      <button type="button" class="mobile-tab-btn active" data-view="destinations" role="tab" aria-selected="true">
-        <svg class="tab-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
-        <span>FARES</span>
-      </button>
-      <button type="button" class="mobile-tab-btn" data-view="multiplier" role="tab" aria-selected="false">
-        <svg class="tab-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-        <span>MULTIPLIER</span>
-      </button>
-      <button type="button" class="mobile-tab-btn" data-view="matrix" role="tab" aria-selected="false">
-        <svg class="tab-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
-        <span>MATRIX</span>
-      </button>
-    </div>
+    <div class="kalsada-road-divider" aria-hidden="true"></div>
 
-    <!-- 4. MAIN FARE DISPLAY (2-COLUMN SIGNAGE BOARDS) -->
-    <main class="transit-main-content" data-mobile-view="destinations">
-      <!-- LEFT: DESTINATION FARES FROM LOCKED ORIGIN -->
-      <section class="board-column col-destinations" aria-label="Destination Fares">
-        <div id="destinationsTableContainer"></div>
-      </section>
+    <!-- FARE WORK MODES: one shared boarding/drop-off state -->
+    <section class="fare-mode-toolbar" aria-label="Fare guide modes">
+      <div class="fare-mode-tabs" role="tablist" aria-label="Choose fare view">
+        <button type="button" class="fare-mode-btn" data-fare-mode="all" role="tab" aria-selected="false">ALL FARES</button>
+        <button type="button" class="fare-mode-btn" data-fare-mode="from-stop" role="tab" aria-selected="false">FROM A STOP</button>
+        <button type="button" class="fare-mode-btn active" data-fare-mode="quick" role="tab" aria-selected="true">QUICK LOOKUP</button>
+      </div>
+      <div class="fare-toolbar-actions">
+        <span id="activeDriveContext" class="active-drive-context" hidden></span>
+        <button type="button" id="btnTerminalToTerminal" class="btn-terminal-fare">TERMINAL → TERMINAL</button>
+      </div>
+    </section>
 
-      <!-- RIGHT: EXACT PASSENGER MULTIPLIER (1P TO 5P) -->
-      <section class="board-column col-multiplier" aria-label="Exact Passenger Multiplier">
-        <div id="exactMultiplierContainer"></div>
-      </section>
+    <main class="fare-workspace">
+      <section id="fareModeContent" class="fare-mode-content" aria-live="polite"></section>
 
-      <!-- FULL WIDTH BOTTOM: POINT-TO-POINT FARE MATRIX -->
-      <section class="board-column col-matrix" aria-label="Full Fare Matrix">
+      <details class="matrix-reference-panel">
+        <summary>
+          <span><strong>FULL MATRIX</strong><small>Complete point-to-point cross-reference</small></span>
+          <span class="matrix-summary-action">OPEN REFERENCE</span>
+        </summary>
         <div id="pointToPointMatrixContainer"></div>
-      </section>
+      </details>
     </main>
     </div> <!-- /fareGuideModule -->
 
@@ -141,7 +150,7 @@
     <div id="tripsModule" class="companion-module" style="display: none;" role="tabpanel" aria-label="My Trips & Earnings">
       
       <!-- TOP OPERATOR VEHICLE & ACTIONS STRIP -->
-      <section class="trips-operator-strip">
+      <section class="trips-operator-strip fare-board-frame trips-board-shell">
         <div class="operator-jeep-box">
           <span class="operator-badge">JEEP</span>
           <div class="operator-jeep-details">
@@ -170,8 +179,31 @@
         </div>
       </section>
 
+      <section class="player-overview fare-board-frame trips-board-shell" aria-labelledby="playerOverviewTitle">
+        <div class="player-overview-header">
+          <div>
+            <span class="mode-kicker">LATEST RECORDED VALUES</span>
+            <h2 id="playerOverviewTitle" class="setup-title">PLAYER OVERVIEW</h2>
+            <span id="playerStatsUpdatedAt" class="history-sub">No player stats recorded yet</span>
+          </div>
+          <button type="button" id="btnOpenUpdateStats" class="btn-trip-control">UPDATE CURRENT STATS</button>
+        </div>
+        <div class="player-current-grid">
+          <div><strong id="overviewCurrentCash">—</strong><span>CASH</span></div>
+          <div><strong id="overviewCurrentCoins">—</strong><span>COINS</span></div>
+          <div><strong id="overviewCurrentExp">—</strong><span>EXP</span></div>
+          <div><strong id="overviewCurrentReputation">—</strong><span>REPUTATION</span></div>
+        </div>
+        <p id="playerStatsEmptyHint" class="overview-empty-hint">EXP tracking isn't enabled yet. Add it to your next trip or update your current stats.</p>
+      </section>
+
+      <section id="tripDataRecovery" class="data-recovery-banner" role="alert" hidden>
+        <div><strong>WE COULDN'T READ SOME SAVED TRIP DATA.</strong><span>Your original local data has not been silently deleted.</span></div>
+        <div><button type="button" id="btnTryTripRecovery" class="btn-trip-control">TRY RECOVERY</button><button type="button" id="btnRecoveryImport" class="btn-trip-control">IMPORT BACKUP</button><button type="button" id="btnResetTripData" class="btn-trip-control text-danger">RESET TRIP DATA</button></div>
+      </section>
+
       <!-- METRIC LOGBOOK SUMMARY STRIP -->
-      <section class="trips-metrics-section" aria-label="Earnings and Trip Metrics">
+      <section class="trips-metrics-section fare-board-frame trips-board-shell" aria-label="Earnings and Trip Metrics">
         <div class="metrics-filter-header">
           <span class="metrics-label-tag">METRICS OVERVIEW:</span>
           <span id="activeFilterLabel" class="active-filter-badge">TODAY</span>
@@ -186,9 +218,21 @@
           </div>
 
           <div class="metric-card">
-            <span class="metric-label">CASH EARNED</span>
+            <span class="metric-label">WALLET CHANGE</span>
             <div id="metricTotalCash" class="metric-value positive">₱0</div>
-            <span class="metric-sub">NET CASH DIFFERENCE</span>
+            <span class="metric-sub">OBSERVED CASH DIFFERENCE</span>
+          </div>
+
+          <div class="metric-card">
+            <span class="metric-label">STAFF EXPENSES</span>
+            <div id="metricStaffExpenses" class="metric-value">₱0</div>
+            <span id="metricStaffBreakdown" class="metric-sub">CONDUCTOR ₱0 · BARKER ₱0</span>
+          </div>
+
+          <div class="metric-card">
+            <span class="metric-label">ADJUSTED NET</span>
+            <div id="metricAdjustedNet" class="metric-value positive">₱0</div>
+            <span class="metric-sub">UNPAID STAFF DEDUCTED</span>
           </div>
 
           <div class="metric-card">
@@ -201,6 +245,18 @@
             <span class="metric-label">DRIVING TIME</span>
             <div id="metricDrivingTime" class="metric-value">0m</div>
             <span class="metric-sub">TOTAL DURATION</span>
+          </div>
+
+          <div class="metric-card">
+            <span class="metric-label">EXP CHANGE</span>
+            <div id="metricExpChange" class="metric-value">—</div>
+            <span class="metric-sub">OBSERVED CHANGE</span>
+          </div>
+
+          <div class="metric-card">
+            <span class="metric-label">REPUTATION</span>
+            <div id="metricReputationChange" class="metric-value">—</div>
+            <span class="metric-sub">OBSERVED CHANGE</span>
           </div>
 
           <div class="metric-card">
@@ -224,22 +280,22 @@
         <div class="trips-column col-setup">
           
           <!-- STATE A: ACTIVE TRIP IN PROGRESS PANEL -->
-          <div id="activeTripPanel" class="trip-active-board" style="display: none;">
+          <div id="activeTripPanel" class="trip-active-board fare-board-frame trips-board-shell" style="display: none;">
             <div class="active-status-bar">
               <span class="live-pulse-dot"></span>
-              <strong class="active-status-text">TRIP IN PROGRESS</strong>
+              <strong class="active-status-text">BIYAHE IN PROGRESS</strong>
             </div>
 
             <div class="active-route-sign">
               <div class="active-stop-block">
-                <span class="stop-role">ORIGIN</span>
+                <span class="stop-role">SAKAYAN · ORIGIN</span>
                 <strong id="activeTripOrigin" class="active-stop-name">BULAKAN / SAN JOSE</strong>
               </div>
               <div class="active-direction-arrow">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
               </div>
               <div class="active-stop-block">
-                <span class="stop-role">DESTINATION</span>
+                <span class="stop-role">BABAAN · DESTINATION</span>
                 <strong id="activeTripDest" class="active-stop-name">MALOLOS</strong>
               </div>
             </div>
@@ -259,11 +315,15 @@
                 <span class="reminder-label">START WALLET</span>
                 <span id="activeTripStartWallet">0 Coins • ₱0 Cash</span>
               </div>
+              <div class="reminder-row">
+                <span class="reminder-label">PASSENGERS / HELP</span>
+                <span id="activeTripPassengerStaff">1 passenger · No hired help</span>
+              </div>
             </div>
 
             <div class="active-actions-row">
               <button type="button" id="btnActiveTripEnd" class="btn-action-end-trip">
-                <span>END TRIP</span>
+                <span>END BIYAHE</span>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
               </button>
               <button type="button" id="btnActiveTripCancel" class="btn-action-cancel-trip">
@@ -273,9 +333,9 @@
           </div>
 
           <!-- STATE B: START TRIP SETUP PANEL -->
-          <div id="startTripPanel" class="trip-setup-board">
+          <div id="startTripPanel" class="trip-setup-board fare-board-frame trips-board-shell">
             <div class="setup-header">
-              <h2 class="setup-title">START NEW TRIP</h2>
+              <h2 class="setup-title">START NEW BIYAHE</h2>
               <span id="setupJeepBadgeName" class="setup-jeep-badge">Sarao Custombuilt Model 2</span>
             </div>
 
@@ -286,44 +346,101 @@
                 <select id="tripRouteSelect" class="form-select transit-select"></select>
               </div>
 
+              <div class="form-group">
+                <span class="form-label">TRIP TYPE</span>
+                <div class="trip-type-switcher" role="group" aria-label="Trip type">
+                  <button type="button" class="trip-type-btn active" data-trip-type="full">FULL ROUTE</button>
+                  <button type="button" class="trip-type-btn" data-trip-type="custom">CUSTOM STOPS</button>
+                </div>
+              </div>
+
               <!-- Origin & Destination with Quick Reverse -->
               <div class="form-row-stations">
                 <div class="form-group flex-1">
-                  <label for="tripOriginInput" class="form-label">ORIGIN</label>
-                  <input type="text" id="tripOriginInput" class="form-input" value="BULAKAN / SAN JOSE">
+                  <span class="form-label">FROM</span>
+                  <input type="hidden" id="tripOriginInput" value="San Jose">
+                  <button type="button" id="tripOriginPicker" class="stop-picker-field" disabled>
+                    <span class="stop-picker-code">SJ</span><strong>BULAKAN / SAN JOSE</strong><span class="stop-picker-caret">▾</span>
+                  </button>
                 </div>
                 <button type="button" id="btnReverseTripStops" class="btn-reverse-stops" title="Swap Origin and Destination">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 16V4m0 0L3 8m4-4l4 4m6 4v12m0 0l4-4m-4 4l-4-4"/></svg>
                 </button>
                 <div class="form-group flex-1">
-                  <label for="tripDestInput" class="form-label">DESTINATION</label>
-                  <input type="text" id="tripDestInput" class="form-input" value="MALOLOS">
+                  <span class="form-label">TO</span>
+                  <input type="hidden" id="tripDestInput" value="Sto. Rosario / San Juan">
+                  <button type="button" id="tripDestPicker" class="stop-picker-field" disabled>
+                    <span class="stop-picker-code">SR</span><strong>MALOLOS / STO. ROSARIO</strong><span class="stop-picker-caret">▾</span>
+                  </button>
                 </div>
               </div>
 
-              <!-- Starting Wallet Inputs -->
-              <div class="wallet-setup-card">
-                <div class="wallet-card-header">
-                  <span class="wallet-header-title">STARTING IN-GAME WALLET</span>
-                  <span class="wallet-header-sub">Suggested from previous trip</span>
-                </div>
-                <div class="wallet-inputs-grid">
-                  <div class="wallet-input-group">
-                    <label for="tripStartCoins" class="wallet-input-label">COINS</label>
-                    <input type="number" id="tripStartCoins" class="wallet-num-input" placeholder="0" min="0" step="1">
-                  </div>
-                  <div class="wallet-input-group">
-                    <label for="tripStartCash" class="wallet-input-label">
-                      <span>CASH</span>
-                      <span id="cashFormattedPreview" class="formatted-cash-badge">₱0</span>
-                    </label>
-                    <input type="number" id="tripStartCash" class="wallet-num-input" placeholder="0" min="0" step="10">
-                  </div>
+              <div class="form-group">
+                <span class="form-label">PASSENGERS</span>
+                <div class="direct-passenger-selector" role="group" aria-label="Passengers for this trip">
+                  <button type="button" class="passenger-choice active" data-trip-passengers="1" aria-pressed="true">1</button>
+                  <button type="button" class="passenger-choice" data-trip-passengers="2" aria-pressed="false">2</button>
+                  <button type="button" class="passenger-choice" data-trip-passengers="3" aria-pressed="false">3</button>
+                  <button type="button" class="passenger-choice" data-trip-passengers="4" aria-pressed="false">4</button>
+                  <button type="button" class="passenger-choice" data-trip-passengers="5" aria-pressed="false">5</button>
                 </div>
               </div>
+
+              <div class="wallet-setup-card">
+                <div class="wallet-card-header wallet-card-header-stacked">
+                  <span class="wallet-header-title">STARTING PLAYER STATS</span>
+                  <span class="wallet-header-sub">Enter your current in-game wallet before starting. Pamasahe uses it as the baseline for observed changes.</span>
+                </div>
+                <div class="stats-input-grid">
+                  <div class="wallet-input-group">
+                    <label for="tripStartCash" class="wallet-input-label"><span>CASH *</span><span id="cashFormattedPreview" class="formatted-cash-badge">—</span></label>
+                    <input type="number" id="tripStartCash" class="wallet-num-input" placeholder="130000" min="0" step="10" required>
+                    <small>Your current Cash before leaving.</small>
+                  </div>
+                  <div class="wallet-input-group">
+                    <label for="tripStartCoins" class="wallet-input-label">COINS *</label>
+                    <input type="number" id="tripStartCoins" class="wallet-num-input" placeholder="640" min="0" step="1" required>
+                    <small>Your current Coins before leaving.</small>
+                  </div>
+                  <div class="wallet-input-group optional-stat-input">
+                    <label for="tripStartExp" class="wallet-input-label">EXP</label>
+                    <input type="number" id="tripStartExp" class="wallet-num-input" placeholder="Optional" min="0" step="1">
+                  </div>
+                  <div class="wallet-input-group optional-stat-input">
+                    <label for="tripStartReputation" class="wallet-input-label">REPUTATION</label>
+                    <input type="number" id="tripStartReputation" class="wallet-num-input" placeholder="Optional" min="0" step="1">
+                  </div>
+                </div>
+                <p class="form-helper">EXP and Reputation are optional. Add them if you want Pamasahe to track observed progress across trips.</p>
+              </div>
+
+              <details class="progressive-form-card" id="hiredHelpDetails">
+                <summary><span>HIRED HELP</span><small>OPTIONAL</small></summary>
+                <div class="progressive-form-body">
+                  <label class="staff-toggle"><input type="checkbox" id="tripHasConductor"><span>I hired a Conductor</span></label>
+                  <div id="conductorFields" class="staff-fields" hidden>
+                    <div class="staff-payment-grid">
+                      <label>PAYMENT <input type="number" id="tripConductorPayment" class="form-input" placeholder="0" min="0" step="1"></label>
+                      <label>PAYMENT BASIS <select id="tripConductorBasis" class="form-select"><option value="per-trip">Per Trip</option><option value="per-term">Per Term</option><option value="custom">Custom</option></select></label>
+                    </div>
+                    <label>OPTIONAL NOTE <input type="text" id="tripConductorNote" class="form-input" maxlength="240" placeholder="Community arrangement"></label>
+                  </div>
+
+                  <label class="staff-toggle"><input type="checkbox" id="tripHasBarker"><span>I hired a Barker</span></label>
+                  <div id="barkerFields" class="staff-fields" hidden>
+                    <div class="staff-payment-grid">
+                      <label>PAYMENT <input type="number" id="tripBarkerPayment" class="form-input" placeholder="0" min="0" step="1"></label>
+                      <label>PAYMENT BASIS <select id="tripBarkerBasis" class="form-select"><option value="per-trip">Per Trip</option><option value="per-term">Per Term</option><option value="custom">Custom</option></select></label>
+                    </div>
+                    <label>OPTIONAL NOTE <input type="text" id="tripBarkerNote" class="form-input" maxlength="240" placeholder="Community arrangement"></label>
+                  </div>
+                  <div class="staff-cost-total"><span>TOTAL STAFF COST</span><strong id="tripStaffCostPreview">₱0</strong></div>
+                  <p class="form-helper">Staff prices are entered by you. Pamasahe never assumes an official conductor or barker rate.</p>
+                </div>
+              </details>
 
               <button type="button" id="btnStartTripAction" class="btn-action-start-trip">
-                <span>START TRIP</span>
+                <span>START BIYAHE</span>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
               </button>
             </div>
@@ -332,10 +449,10 @@
 
         <!-- RIGHT COLUMN: TRIP HISTORY & FILTERED LOGBOOK -->
         <div class="trips-column col-history">
-          <div class="history-board">
+          <div class="history-board fare-board-frame trips-board-shell">
             <div class="history-header">
               <div class="history-title-wrap">
-                <h2 class="history-title">TRIP HISTORY</h2>
+                <h2 class="history-title">BIYAHE HISTORY</h2>
                 <span class="history-sub">Device-local run records</span>
               </div>
               
@@ -364,13 +481,14 @@
         </div>
         <div class="privacy-text-side">
           <strong class="privacy-bold-title">PRIVATE TO THIS DEVICE</strong>
-          <p class="privacy-copy">Your trip history and wallet entries are stored locally in this browser. Pamasahe does not upload or collect your trip data. Changing devices or clearing your browser/site data will remove this history unless you export a backup first.</p>
+          <p class="privacy-copy">Your trips, wallet entries, player stats, and hired-help records are stored locally in this browser. Pamasahe does not upload or sync this history to an account or server. Changing devices or clearing browser data can remove it unless you export a backup.</p>
         </div>
       </aside>
     </div>
 
     <!-- 5. PERMANENT COMPACT TRANSIT FOOTER -->
     <footer class="transit-board-footer">
+      <img class="footer-jeepney-motif" src="./icons/jeepney-line.svg" alt="" aria-hidden="true">
       <div class="footer-meta-block">
         <div class="footer-brand-row">
           <strong class="footer-brand-title">PAMASAHE</strong>
@@ -382,7 +500,7 @@
           <span class="f-bullet">•</span>
           <span class="footer-tag-not-real">NOT FOR REAL-WORLD TRANSPORTATION</span>
           <span class="f-bullet">•</span>
-          <span class="footer-author-text">Developed by <strong>Wolf</strong> · A <strong>GREY</strong> community project</span>
+          <span class="footer-author-text">Built by <strong>Wolf</strong> · A <strong>GREY</strong> community project</span>
         </div>
         <nav class="footer-legal-nav" aria-label="Informational and Legal Links">
           <button type="button" class="footer-nav-link" data-open-info="about">About</button>
@@ -400,8 +518,27 @@
             <span>Join GREY</span>
           </a>
         </nav>
+        <p class="footer-kalsada-signoff"><strong>PARA PO!</strong> <span>— You’ve reached the end.</span></p>
       </div>
     </footer>
+  </div>
+
+  <!-- REUSABLE ROUTE-ORDER STOP PICKER -->
+  <div id="stopPickerModal" class="stop-picker-overlay" role="dialog" aria-modal="true" aria-labelledby="stopPickerTitle" style="display: none;">
+    <div class="stop-picker-dialog">
+      <header class="stop-picker-header">
+        <div>
+          <span class="stop-picker-kicker">ROUTE STOP</span>
+          <h2 id="stopPickerTitle">SELECT STOP</h2>
+        </div>
+        <button type="button" id="btnCloseStopPicker" class="stop-picker-close" aria-label="Close stop picker">×</button>
+      </header>
+      <div class="stop-picker-search-wrap">
+        <label class="sr-only" for="stopPickerSearch">Search stops</label>
+        <input type="search" id="stopPickerSearch" class="stop-picker-search" placeholder="Search station or code" autocomplete="off">
+      </div>
+      <div id="stopPickerList" class="stop-picker-list" role="listbox"></div>
+    </div>
   </div>
 
   <!-- FIRST-VISIT INFORMATIONAL NOTICE MODAL -->
@@ -515,6 +652,12 @@
           </header>
           
           <div class="doc-content">
+            <img class="about-jeepney-motif" src="./icons/jeepney-line.svg" alt="" aria-hidden="true">
+            <div class="kalsada-signature" aria-label="Pamasahe Modern Kalsada identity">
+              <span>MODERN KALSADA</span>
+              <strong>PARA SA BIYAHE.</strong>
+              <small>SAKAYAN · BABAAN · PAMASAHE</small>
+            </div>
             <p>Pamasahe is a community-made fare companion built for players of <strong>Diesel N Steel</strong> on Roblox.</p>
             <p>It was created to make checking in-game fares faster, clearer, and more interactive.</p>
             <p>Instead of constantly referring to a static fare matrix image or manually calculating fares for multiple passengers, Pamasahe turns the available fare information into a responsive digital transit guide.</p>
@@ -627,7 +770,7 @@
             <p>Pamasahe may use browser <code>localStorage</code> solely to remember preferences and driver logbook records directly on your device, such as:</p>
             <ul class="features-list">
               <li>Acknowledgement of the first-visit notice (<code>pamasahe_notice_acknowledged</code>, <code>pamasahe_notice_version</code>)</li>
-              <li>Selected route line, direction, and destination stop preferences</li>
+              <li>Selected route line, direction, preferred fare view, and last boarding stop</li>
               <li>Interface view state (such as mobile view tab selection)</li>
               <li>Selected driver vehicle (Jeep) and passenger capacity</li>
               <li>Starting and ending in-game wallet values (Coins and Cash)</li>
@@ -789,8 +932,8 @@
         <div class="header-brand-block">
           <span class="brand-station-badge" aria-hidden="true">P</span>
           <div>
-            <h2 id="endTripModalTitle" class="modal-brand-title">ENDING WALLET</h2>
-            <span class="modal-brand-sub">RECORD CASH & COINS AT DESTINATION</span>
+            <h2 id="endTripModalTitle" class="modal-brand-title">ENDING STATS</h2>
+            <span class="modal-brand-sub">REVIEW OBSERVED CHANGES BEFORE SAVING</span>
           </div>
         </div>
         <button type="button" id="btnCloseEndTripModal" class="btn-close-transit" aria-label="Close dialog">
@@ -808,32 +951,57 @@
           </div>
         </div>
 
-        <div class="wallet-inputs-grid">
+        <p class="notice-lead">Enter your current in-game values after completing the trip. Pamasahe compares them with your starting values and reports the observed change.</p>
+
+        <div class="stats-input-grid end-stats-grid">
           <div class="wallet-input-group">
-            <label for="tripEndingCoins" class="wallet-input-label">CURRENT COINS</label>
-            <input type="number" id="tripEndingCoins" class="wallet-num-input" placeholder="0" min="0" step="1">
+            <label for="tripEndingCash" class="wallet-input-label">CASH *</label>
+            <input type="number" id="tripEndingCash" class="wallet-num-input" placeholder="Required" min="0" step="10" required>
           </div>
           <div class="wallet-input-group">
-            <label for="tripEndingCash" class="wallet-input-label">CURRENT CASH</label>
-            <input type="number" id="tripEndingCash" class="wallet-num-input" placeholder="0" min="0" step="10">
+            <label for="tripEndingCoins" class="wallet-input-label">COINS *</label>
+            <input type="number" id="tripEndingCoins" class="wallet-num-input" placeholder="Required" min="0" step="1" required>
           </div>
+          <div id="endingExpGroup" class="wallet-input-group" hidden>
+            <label for="tripEndingExp" class="wallet-input-label">EXP</label>
+            <input type="number" id="tripEndingExp" class="wallet-num-input" placeholder="Required for tracked EXP" min="0" step="1">
+          </div>
+          <div id="endingReputationGroup" class="wallet-input-group" hidden>
+            <label for="tripEndingReputation" class="wallet-input-label">REPUTATION</label>
+            <input type="number" id="tripEndingReputation" class="wallet-num-input" placeholder="Required for tracked Reputation" min="0" step="1">
+          </div>
+        </div>
+
+        <div id="endStaffTreatment" class="end-staff-treatment" hidden>
+          <h3>STAFF PAYMENT</h3>
+          <p>Was each payment already deducted from the Ending Cash above?</p>
+          <div id="endStaffTreatmentRows"></div>
         </div>
 
         <!-- Calculated Live Preview -->
         <div class="end-trip-preview-grid">
           <div class="preview-col">
-            <span class="preview-label">NET CASH EARNED</span>
+            <span class="preview-label">WALLET CHANGE</span>
             <span id="endModalCashDelta" class="preview-delta positive">+₱0 Cash</span>
           </div>
           <div class="preview-col">
-            <span class="preview-label">NET COIN CHANGE</span>
+            <span class="preview-label">COIN CHANGE</span>
             <span id="endModalCoinDelta" class="preview-delta">+0 Coins</span>
           </div>
         </div>
 
+        <div class="end-trip-review-table">
+          <div><span>RECORDED EXPENSES</span><strong id="endModalStaffExpenses">−₱0</strong></div>
+          <div><span>ADJUSTED NET</span><strong id="endModalAdjustedNet">+₱0</strong></div>
+          <div id="endModalExpRow" hidden><span>EXP OBSERVED CHANGE</span><strong id="endModalExpDelta">—</strong></div>
+          <div id="endModalReputationRow" hidden><span>REPUTATION OBSERVED CHANGE</span><strong id="endModalReputationDelta">—</strong></div>
+        </div>
+
+        <div id="endTripWarning" class="significant-warning" role="alert" hidden></div>
+
         <div class="modal-action-zone">
           <button type="button" id="btnConfirmEndTrip" class="btn-continue-transit">
-            <span>COMPLETE TRIP</span>
+            <span id="btnConfirmEndTripLabel">SAVE TRIP</span>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
           </button>
         </div>
@@ -856,6 +1024,10 @@
 
       <div class="modal-signage-body">
         <div class="trip-result-summary-card">
+          <div class="ticket-reference-row">
+            <span>TRIP RECEIPT</span>
+            <strong id="resModalTicketSerial">TRIP #000</strong>
+          </div>
           <div class="result-stat-row">
             <span class="res-label">ROUTE</span>
             <strong id="resModalRoute">BULAKAN / SAN JOSE ➔ MALOLOS</strong>
@@ -878,6 +1050,10 @@
               <span id="resModalCoinDelta" class="res-delta-badge">0 Coins</span>
             </div>
           </div>
+          <div id="resModalStaffRow" class="result-stat-row" hidden><span class="res-label">RECORDED STAFF</span><span id="resModalStaff">—</span></div>
+          <div class="result-stat-row"><span class="res-label">ADJUSTED NET</span><strong id="resModalAdjustedNet">₱0</strong></div>
+          <div id="resModalExpResultRow" class="result-stat-row" hidden><span class="res-label">EXP OBSERVED CHANGE</span><strong id="resModalExpResult">—</strong></div>
+          <div id="resModalReputationResultRow" class="result-stat-row" hidden><span class="res-label">REPUTATION OBSERVED CHANGE</span><strong id="resModalReputationResult">—</strong></div>
           <div class="result-stat-row">
             <span class="res-label">VEHICLE</span>
             <span id="resModalJeepInfo">Sarao Custombuilt Model 2 • Capacity 18</span>
@@ -958,6 +1134,13 @@
           <select id="editJeepSelect" class="form-select"></select>
         </div>
 
+        <div class="form-group">
+          <span class="form-label">PASSENGERS</span>
+          <div class="direct-passenger-selector" role="group" aria-label="Correct passenger count">
+            <button type="button" class="passenger-choice" data-edit-passengers="1">1</button><button type="button" class="passenger-choice" data-edit-passengers="2">2</button><button type="button" class="passenger-choice" data-edit-passengers="3">3</button><button type="button" class="passenger-choice" data-edit-passengers="4">4</button><button type="button" class="passenger-choice" data-edit-passengers="5">5</button>
+          </div>
+        </div>
+
         <div class="wallet-inputs-grid">
           <div class="wallet-input-group">
             <label for="editStartCoinsInput" class="wallet-input-label">STARTING COINS</label>
@@ -978,6 +1161,18 @@
             <label for="editEndCashInput" class="wallet-input-label">ENDING CASH</label>
             <input type="number" id="editEndCashInput" class="wallet-num-input" min="0">
           </div>
+        </div>
+
+        <div class="stats-input-grid">
+          <div class="wallet-input-group"><label for="editStartExpInput" class="wallet-input-label">STARTING EXP</label><input type="number" id="editStartExpInput" class="wallet-num-input" min="0" placeholder="Not tracked"></div>
+          <div class="wallet-input-group"><label for="editEndExpInput" class="wallet-input-label">ENDING EXP</label><input type="number" id="editEndExpInput" class="wallet-num-input" min="0" placeholder="Not tracked"></div>
+          <div class="wallet-input-group"><label for="editStartReputationInput" class="wallet-input-label">STARTING REPUTATION</label><input type="number" id="editStartReputationInput" class="wallet-num-input" min="0" placeholder="Not tracked"></div>
+          <div class="wallet-input-group"><label for="editEndReputationInput" class="wallet-input-label">ENDING REPUTATION</label><input type="number" id="editEndReputationInput" class="wallet-num-input" min="0" placeholder="Not tracked"></div>
+        </div>
+
+        <div class="edit-staff-grid">
+          <div class="wallet-input-group"><label for="editConductorPayment" class="wallet-input-label">CONDUCTOR PAYMENT</label><input type="number" id="editConductorPayment" class="wallet-num-input" min="0" placeholder="0"><label class="inline-check"><input type="checkbox" id="editConductorDeducted"> Already reflected in ending Cash</label></div>
+          <div class="wallet-input-group"><label for="editBarkerPayment" class="wallet-input-label">BARKER PAYMENT</label><input type="number" id="editBarkerPayment" class="wallet-num-input" min="0" placeholder="0"><label class="inline-check"><input type="checkbox" id="editBarkerDeducted"> Already reflected in ending Cash</label></div>
         </div>
 
         <div class="modal-action-zone">
@@ -1095,7 +1290,15 @@
             <input type="file" id="importFileInput" accept=".json" class="form-input">
           </div>
           <div id="importStatusMessage" class="import-status-sub"></div>
-          <div class="modal-two-btn-row">
+          <div id="importPreviewPanel" class="import-preview-panel" hidden>
+            <strong>RESTORE BACKUP</strong>
+            <div><span>FILE</span><b id="importPreviewFile">—</b></div>
+            <div><span>CREATED</span><b id="importPreviewDate">—</b></div>
+            <div><span>CONTAINS</span><b id="importPreviewContents">—</b></div>
+            <div><span>VERSION</span><b id="importPreviewVersion">—</b></div>
+            <p id="importPreviewWarning" class="form-helper"></p>
+          </div>
+          <div id="importActionButtons" class="modal-two-btn-row" hidden>
             <button type="button" id="btnRunMergeImport" class="btn-trip-control">
               <span>MERGE WITH EXISTING</span>
             </button>
@@ -1108,12 +1311,35 @@
     </div>
   </div>
 
+  <div id="updateStatsModal" class="transit-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="updateStatsTitle" style="display: none;">
+    <div class="transit-modal-container notice-modal">
+      <div class="modal-signage-header">
+        <div class="header-brand-block"><span class="brand-station-badge" aria-hidden="true">P</span><div><h2 id="updateStatsTitle" class="modal-brand-title">UPDATE CURRENT STATS</h2><span class="modal-brand-sub">NO TRIP WILL BE CREATED</span></div></div>
+        <button type="button" id="btnCloseUpdateStats" class="btn-close-transit" aria-label="Close dialog"><span>CLOSE</span></button>
+      </div>
+      <div class="modal-signage-body">
+        <p class="notice-lead">Use this if your in-game values changed outside a recorded trip. These become your latest recorded values.</p>
+        <div class="stats-input-grid">
+          <div class="wallet-input-group"><label for="manualStatsCash" class="wallet-input-label">CASH</label><input type="number" id="manualStatsCash" class="wallet-num-input" min="0" placeholder="Unknown"></div>
+          <div class="wallet-input-group"><label for="manualStatsCoins" class="wallet-input-label">COINS</label><input type="number" id="manualStatsCoins" class="wallet-num-input" min="0" placeholder="Unknown"></div>
+          <div class="wallet-input-group"><label for="manualStatsExp" class="wallet-input-label">EXP</label><input type="number" id="manualStatsExp" class="wallet-num-input" min="0" placeholder="Optional"></div>
+          <div class="wallet-input-group"><label for="manualStatsReputation" class="wallet-input-label">REPUTATION</label><input type="number" id="manualStatsReputation" class="wallet-num-input" min="0" placeholder="Optional"></div>
+        </div>
+        <div class="modal-action-zone"><button type="button" id="btnSaveCurrentStats" class="btn-continue-transit">SAVE CURRENT STATS</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastRegion" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
   <!-- Centralized Fare Data -->
   <script src="./js/fareData.js"></script>
   <!-- Transit Board Controller -->
   <script src="./js/transitBoard.js"></script>
   <!-- Legal & Information Notice Controller -->
   <script src="./js/legalNotice.js"></script>
+  <!-- Versioned local trip storage, migrations, and backups -->
+  <script src="./js/tripsStorage.js"></script>
   <!-- Trips & Earnings Companion Controller -->
   <script src="./js/tripsManager.js"></script>
   <!-- Initialize -->

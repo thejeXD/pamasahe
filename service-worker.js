@@ -1,4 +1,4 @@
-const CACHE_NAME = "pamasahe-cache-v6";
+const CACHE_NAME = "pamasahe-cache-v14";
 const ASSETS_TO_CACHE = [
   "./",
   "./index.html",
@@ -6,10 +6,15 @@ const ASSETS_TO_CACHE = [
   "./js/fareData.js",
   "./js/transitBoard.js",
   "./js/legalNotice.js",
+  "./js/tripsStorage.js",
   "./js/tripsManager.js",
   "./manifest.json",
   "./icons/icon-192.svg",
-  "./icons/icon-512.svg"
+  "./icons/icon-512.svg",
+  "./icons/jeepney-line.svg",
+  "./icons/road-marking.svg",
+  "./icons/terminal-sign.svg",
+  "./icons/street-pattern.svg"
 ];
 
 // Install: Cache core assets immediately

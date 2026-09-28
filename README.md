@@ -1,20 +1,19 @@
 # Pamasahe • Diesel N Steel Fare Companion
 
-A fast, offline-capable PWA fare companion with a light Philippine transit-information design. Pamasahe is the product identity; Wolf and the GREY community are credited as its creators.
+A fast, offline-capable PWA fare companion with a light Philippine transit-information design and a restrained “Modern Kalsada” identity. Pamasahe is the product identity; Wolf and the GREY community are credited as its creators.
 
 ---
 
 ## Features
 
-- **⚡ Fast, 1–3 Tap Calculations**: Instant updates with no "Calculate" button required.
-- **📱 Mobile-First Companion Panel**: Designed for 360px–430px widths and landscape split-screen companion mode (e.g. playing Roblox while checking fares).
-- **🔢 1–5 Passenger Keypad**: Large, comfortable touch buttons (`[ 1 ] [ 2 ] [ 3 ] [ 4 ] [ 5 ]`) for immediate multiplication.
-- **🏷️ Dual Fare System**: One-tap toggle between **Regular** and **Student / Senior / PWD** (20% discount).
-- **⇅ Intelligent Direction & Stop Swap**: Seamlessly toggle between paired directions (`Bulakan → Malolos` ⇄ `Malolos → Bulakan`).
-- **🔍 Fast Location Bottom Sheet**: Thumb-friendly bottom drawer with instant search filtering for origins and destinations.
-- **⚡ Quick Fare Mode**: Enter a known base fare (`₱12` to `₱26`) for instantaneous passenger multiplication.
-- **📊 Interactive Fare Matrix**: Full recreated HTML/CSS tables with sticky headers and distinct Regular vs Discounted colors.
-- **⭐ Favorites & 🕒 Recent Calculations**: Save top routes to Quick Pins and restore recent calculations with a single tap.
+- **👀 All Fares Cheat Sheet**: Shows many boarding-to-drop-off fares simultaneously for zero-click conductor reference.
+- **📍 From a Stop**: Select the current boarding stop and immediately see every valid downstream fare.
+- **⚡ Quick Lookup**: Shared boarding/drop-off selection with instant regular, discounted, and 1–5 passenger totals.
+- **🔍 Fast Stop Picker**: Searchable route-order list on desktop and a compact bottom sheet on mobile.
+- **⇅ Direction-Aware Stops**: Only destinations ahead in the selected route direction are offered.
+- **📊 Interactive Fare Matrix**: Selecting a valid cell updates the shared stops and exposes a contextual quick-fare result.
+- **🚌 Flexible Trip Logbook**: My Trips supports both full-route driving runs and direction-valid custom stops.
+- **📱 Mobile-First Companion Panel**: Designed for 360px–430px widths and split-screen gameplay use.
 - **📴 100% Offline PWA**: Installable to home screen with offline caching via Service Worker.
 
 ---

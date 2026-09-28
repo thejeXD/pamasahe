@@ -4,10 +4,12 @@
   "private": true,
   "description": "Pamasahe — a light-mode transit fare companion for Diesel N Steel",
   "scripts": {
-    "build": "npm run build:css && npm run validate:fares",
+    "build": "npm run build:css && npm run validate:fares && npm run validate:fare-ux && npm run validate:trips",
     "build:css": "tailwindcss -i ./src/input.css -o ./css/styles.css --minify",
     "dev:css": "tailwindcss -i ./src/input.css -o ./css/styles.css --watch",
-    "validate:fares": "node ./validateFares.js"
+    "validate:fares": "node ./validateFares.js",
+    "validate:fare-ux": "node ./validateFareUx.js",
+    "validate:trips": "node ./validateTrips.js"
   },
   "devDependencies": {
     "@tailwindcss/cli": "4.3.3",

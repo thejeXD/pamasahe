@@ -5,10 +5,9 @@
  * and public transportation wayfinding systems.
  * 
  * CORE ARCHITECTURAL PRINCIPLES:
- * 1. Single Source of Truth: (activeLineKey, isReverse, selectedDestination)
- * 2. Origin is LOCKED to the starting terminal based on route & direction.
- * 3. Bidirectional Synchronization: clicking a station on the route line OR in the destination table
- *    updates the single selectedDestination state instantly.
+ * 1. Single Source of Truth: route, direction, boarding stop, and drop-off stop.
+ * 2. Terminals are defaults, not locked fare origins.
+ * 3. Every fare view reads from the same current-route matrix.
  * 4. Visual Journey Feedback: the travelled segment between Origin and Selected Destination is highlighted
  *    in the route line; stations beyond the destination are muted.
  * 5. Dynamic Passenger Multiplier: ONLY displays base fares present on the current route/direction.
@@ -155,22 +154,28 @@ const TransitBoard = {
     }
   },
 
+  STORAGE_KEY: "pamasahe_transit_board_v3",
+
   // Single Source of Truth
   activeLineKey: "malolos",
   isReverse: false,
-  selectedDestination: null, // string station name
-  mobileActiveView: "destinations", // "destinations" | "multiplier" | "matrix"
+  boardingStop: null,
+  dropOffStop: null,
+  fareMode: "quick",
+  passengerCount: 1,
+  stopPickerContext: null,
+  matrixSelectionNotice: false,
 
   init() {
     this.loadState();
-    this.ensureValidDestination();
+    this.ensureValidStops();
     this.bindEvents();
     this.render();
   },
 
   loadState() {
     try {
-      const saved = localStorage.getItem("pamasahe_transit_board_v2");
+      const saved = localStorage.getItem(this.STORAGE_KEY) || localStorage.getItem("pamasahe_transit_board_v2");
       if (saved) {
         const parsed = JSON.parse(saved);
         if (parsed.lineKey && this.lines[parsed.lineKey]) {
@@ -179,8 +184,10 @@ const TransitBoard = {
         if (typeof parsed.isReverse === "boolean") {
           this.isReverse = parsed.isReverse;
         }
-        if (parsed.selectedDestination) {
-          this.selectedDestination = parsed.selectedDestination;
+        if (parsed.boardingStop) this.boardingStop = parsed.boardingStop;
+        if (["all", "from-stop", "quick"].includes(parsed.fareMode)) this.fareMode = parsed.fareMode;
+        if (Number.isInteger(parsed.passengerCount)) {
+          this.passengerCount = Math.min(5, Math.max(1, parsed.passengerCount));
         }
       }
     } catch (e) {
@@ -190,10 +197,12 @@ const TransitBoard = {
 
   saveState() {
     try {
-      localStorage.setItem("pamasahe_transit_board_v2", JSON.stringify({
+      localStorage.setItem(this.STORAGE_KEY, JSON.stringify({
         lineKey: this.activeLineKey,
         isReverse: this.isReverse,
-        selectedDestination: this.selectedDestination
+        boardingStop: this.boardingStop,
+        fareMode: this.fareMode,
+        passengerCount: this.passengerCount
       }));
     } catch (e) {
       console.warn("Failed to save state:", e);
@@ -209,56 +218,123 @@ const TransitBoard = {
     return this.isReverse ? line.reverse : line.forward;
   },
 
-  ensureValidDestination() {
+  getCurrentRoute() {
+    return FARE_DATA.getRoute(this.getCurrentDirectionData().routeId);
+  },
+
+  getStationMeta(stopName) {
     const dir = this.getCurrentDirectionData();
-    const stations = dir.stations;
-    // Check if current selectedDestination is valid for this route (and not the origin itself)
-    const validDests = stations.slice(1).map(s => s.name);
-    if (!validDests.includes(this.selectedDestination)) {
-      this.selectedDestination = dir.defaultDestination || validDests[validDests.length - 1];
+    const normalized = String(stopName || "").toLowerCase();
+    const station = dir.stations.find(st => st.name.toLowerCase() === normalized || st.label.toLowerCase() === normalized);
+    if (station) return station;
+    const code = String(stopName || "").split(/[\s/]+/).filter(Boolean).map(part => part[0]).join("").slice(0, 2).toUpperCase();
+    return { name: stopName, label: stopName, code: code || "ST", isTerminal: false };
+  },
+
+  getBoardingStops() {
+    const route = this.getCurrentRoute();
+    return (route?.origins || []).filter(stop => route.matrix?.[stop]).map(stop => this.getStationMeta(stop));
+  },
+
+  getValidDropOffStops(boardingStop = this.boardingStop) {
+    const route = this.getCurrentRoute();
+    if (!route?.matrix?.[boardingStop]) return [];
+    return Object.keys(route.matrix[boardingStop])
+      .filter(stop => stop !== boardingStop)
+      .map(stop => this.getStationMeta(stop));
+  },
+
+  ensureValidStops(resetBoarding = false) {
+    const dir = this.getCurrentDirectionData();
+    const boardingNames = this.getBoardingStops().map(stop => stop.name);
+    if (resetBoarding || !boardingNames.includes(this.boardingStop)) {
+      this.boardingStop = boardingNames.includes(dir.originTerminal) ? dir.originTerminal : boardingNames[0];
+    }
+
+    const validDropOffs = this.getValidDropOffStops().map(stop => stop.name);
+    if (!validDropOffs.includes(this.dropOffStop)) {
+      const preferred = [dir.defaultDestination, dir.destTerminal].find(stop => validDropOffs.includes(stop));
+      this.dropOffStop = preferred || validDropOffs[validDropOffs.length - 1] || null;
     }
   },
 
   setLine(lineKey) {
     if (!this.lines[lineKey]) return;
     this.activeLineKey = lineKey;
-    this.ensureValidDestination();
+    this.matrixSelectionNotice = false;
+    this.ensureValidStops(true);
     this.render();
     this.saveState();
   },
 
   toggleDirection() {
     this.isReverse = !this.isReverse;
-    this.ensureValidDestination();
+    this.matrixSelectionNotice = false;
+    this.ensureValidStops(true);
     this.render();
     this.saveState();
   },
 
-  // The ONE method to change selected destination (from route diagram or destination table)
-  setDestination(destName) {
+  setBoardingStop(stopName) {
+    if (!this.getBoardingStops().some(stop => stop.name === stopName)) return;
+    this.boardingStop = stopName;
+    this.matrixSelectionNotice = false;
+    this.ensureValidStops();
+    this.render();
+    this.saveState();
+  },
+
+  setDropOffStop(stopName) {
+    if (!this.getValidDropOffStops().some(stop => stop.name === stopName)) return;
+    this.dropOffStop = stopName;
+    this.matrixSelectionNotice = false;
+    this.render();
+  },
+
+  setFareMode(mode, persist = true) {
+    if (!["all", "from-stop", "quick"].includes(mode)) return;
+    this.fareMode = mode;
+    this.renderFareMode();
+    this.updateFareModeControls();
+    if (persist) this.saveState();
+  },
+
+  setPassengerCount(count) {
+    const nextCount = Math.min(5, Math.max(1, Number(count) || 1));
+    if (nextCount === this.passengerCount) return;
+    this.passengerCount = nextCount;
+    this.render();
+    this.saveState();
+  },
+
+  setTerminalToTerminal() {
+    this.ensureValidStops(true);
     const dir = this.getCurrentDirectionData();
-    const validDests = dir.stations.slice(1).map(s => s.name);
-    if (validDests.includes(destName)) {
-      this.selectedDestination = destName;
-      this.render();
-      this.saveState();
-    }
+    const validDropOffs = this.getValidDropOffStops().map(stop => stop.name);
+    this.dropOffStop = [dir.defaultDestination, dir.destTerminal].find(stop => validDropOffs.includes(stop)) || validDropOffs[validDropOffs.length - 1] || null;
+    this.fareMode = "quick";
+    this.matrixSelectionNotice = false;
+    this.render();
+    this.saveState();
+  },
+
+  getSelectedFare() {
+    if (!this.boardingStop || !this.dropOffStop) return null;
+    return FARE_DATA.getFare(this.getCurrentDirectionData().routeId, this.boardingStop, this.dropOffStop);
   },
 
   // Calculate dynamic route fare statistics
   getRouteFareData() {
     const dir = this.getCurrentDirectionData();
     const routeId = dir.routeId;
-    const origin = dir.originTerminal;
-    const stations = dir.stations;
+    const origin = this.boardingStop;
+    const stations = this.getValidDropOffStops();
 
     const destinationFares = []; // { name, label, code, isTerminal, regular, discounted }
     const uniqueFaresSet = new Set();
     const fareUsageMap = {}; // fareNum -> { isRegular: bool, isDiscounted: bool }
 
-    stations.forEach((st, idx) => {
-      if (idx === 0) return; // Skip origin terminal
-
+    stations.forEach(st => {
       const fare = FARE_DATA.getFare(routeId, origin, st.name);
       if (fare) {
         destinationFares.push({
@@ -284,7 +360,7 @@ const TransitBoard = {
     const uniqueFares = Array.from(uniqueFaresSet).sort((a, b) => a - b);
 
     // Current selected fare
-    const selectedFareObj = destinationFares.find(d => d.name === this.selectedDestination) || destinationFares[destinationFares.length - 1];
+    const selectedFareObj = destinationFares.find(d => d.name === this.dropOffStop) || destinationFares[destinationFares.length - 1];
 
     return {
       destinationFares,
@@ -300,10 +376,10 @@ const TransitBoard = {
     this.renderCurrentTripStrip(fareData);
     this.renderMobileRouteController(fareData);
     this.renderHorizontalMetroLine();
-    this.renderDestinationTable(fareData);
-    this.renderExactMultiplier(fareData);
+    this.renderFareMode();
     this.renderMatrixTable();
-    this.updateMobileView();
+    this.updateFareModeControls();
+    this.renderActiveDriveContext();
   },
 
   // 1. HEADER & WAYFINDING SIGNAGE
@@ -344,20 +420,21 @@ const TransitBoard = {
     const line = this.getCurrentLine();
     const dir = this.getCurrentDirectionData();
     const sel = fareData.selectedFare;
+    const boardingName = this.getStationMeta(this.boardingStop).label;
 
-    const regFare = sel ? `₱${sel.regular}` : "—";
-    const discFare = sel ? `₱${sel.discounted}` : "—";
-    const destName = sel ? sel.label : this.selectedDestination;
+    const regFare = sel ? `₱${sel.regular * this.passengerCount}` : "—";
+    const discFare = sel ? `₱${sel.discounted * this.passengerCount}` : "—";
+    const destName = sel ? sel.label : this.dropOffStop;
 
     container.innerHTML = `
       <div class="current-trip-sign" style="--line-accent: ${line.color};">
         <div class="trip-sign-left">
-          <span class="trip-tag-pill">CURRENT TRIP</span>
+          <span class="trip-tag-pill">CURRENT FARE</span>
           <span class="trip-line-pill" style="background-color: ${line.color};">${line.code}</span>
           <div class="trip-sign-route">
             <span class="sign-station origin">
               <span class="sign-bullet origin-bullet"></span>
-              <strong>${dir.originDisplay}</strong>
+              <strong>${boardingName}</strong>
             </span>
             <span class="sign-track-connector">
               <span class="track-fill" style="background-color: ${line.color};"></span>
@@ -372,11 +449,11 @@ const TransitBoard = {
 
         <div class="trip-sign-right">
           <div class="trip-fare-box trip-reg-box">
-            <span class="tf-label">REGULAR FARE</span>
+            <span class="tf-label">REGULAR · ${this.passengerCount}P</span>
             <span class="tf-price">${regFare}</span>
           </div>
           <div class="trip-fare-box trip-disc-box">
-            <span class="tf-label">STUDENT / SENIOR (20%)</span>
+            <span class="tf-label">DISCOUNT · ${this.passengerCount}P</span>
             <span class="tf-price disc">${discFare}</span>
           </div>
         </div>
@@ -392,16 +469,21 @@ const TransitBoard = {
     const line = this.getCurrentLine();
     const dir = this.getCurrentDirectionData();
     const selectedFare = fareData.selectedFare;
-    const destination = selectedFare ? selectedFare.label : this.selectedDestination;
-    const regular = selectedFare ? `₱${selectedFare.regular}` : "—";
-    const discount = selectedFare ? `₱${selectedFare.discounted}` : "—";
+    const destination = selectedFare ? selectedFare.label : this.dropOffStop;
+    const boarding = this.getStationMeta(this.boardingStop);
+    const regular = selectedFare ? `₱${selectedFare.regular * this.passengerCount}` : "—";
+    const discount = selectedFare ? `₱${selectedFare.discounted * this.passengerCount}` : "—";
+    const terminalMarker = selectedFare?.isTerminal ? `<span class="mobile-terminal-marker">TERMINAL</span>` : "";
 
     container.style.setProperty("--route-color", line.color);
     container.innerHTML = `
       <div class="mobile-route-heading">
         <div class="mobile-route-identity">
           <span class="mobile-route-code" style="background-color: ${line.color};">${line.code}</span>
-          <strong>${line.name}</strong>
+          <span class="mobile-route-board-name">
+            <strong>${line.name.replace(" LINE", "")}</strong>
+            <small>${dir.originCode} ↔ ${dir.destCode} · ROUTE BOARD</small>
+          </span>
         </div>
         <button type="button" class="mobile-route-reverse" aria-label="Reverse route direction">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><path d="M7 16V4m0 0L3 8m4-4l4 4m6 4v8m0 0l4-4m-4 4l-4-4"/></svg>
@@ -410,22 +492,23 @@ const TransitBoard = {
       </div>
       <div class="mobile-journey-summary">
         <div class="mobile-stop-summary">
-          <strong>${dir.originDisplay}</strong>
-          <span>ORIGIN</span>
+          <strong>${boarding.label}</strong>
+          <span>BOARDING · ${boarding.code}</span>
         </div>
-        <svg class="mobile-journey-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 4v16m0 0l-5-5m5 5l5-5"/></svg>
+        <span class="mobile-journey-track" aria-hidden="true"><span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
         <div class="mobile-stop-summary selected">
           <strong>${destination}</strong>
           <span>SELECTED DESTINATION</span>
+          ${terminalMarker}
         </div>
       </div>
       <div class="mobile-fare-summary">
         <div>
-          <span>REGULAR</span>
+          <span>REGULAR · ${this.passengerCount}P</span>
           <strong>${regular}</strong>
         </div>
         <div class="mobile-discount-fare">
-          <span>STUDENT / SENIOR / PWD</span>
+          <span>DISCOUNT · ${this.passengerCount}P</span>
           <strong>${discount}</strong>
         </div>
       </div>
@@ -444,44 +527,48 @@ const TransitBoard = {
     const line = this.getCurrentLine();
     const dir = this.getCurrentDirectionData();
     const stations = dir.stations;
+    const validDropNames = new Set(this.getValidDropOffStops().map(stop => stop.name));
 
-    // Find destination index for journey highlighting
-    const destIdx = stations.findIndex(s => s.name === this.selectedDestination);
-    const validDestIdx = destIdx > 0 ? destIdx : (stations.length - 1);
+    const boardingIdx = Math.max(0, stations.findIndex(s => s.name === this.boardingStop));
+    const destIdx = stations.findIndex(s => s.name === this.dropOffStop);
+    const validDestIdx = destIdx > boardingIdx ? destIdx : (stations.length - 1);
 
     // Calculate percentage width of travelled track segment
     const totalSegments = stations.length - 1;
-    const travelledRatio = (validDestIdx / totalSegments) * 100;
+    const journeyStart = (boardingIdx / totalSegments) * 100;
+    const travelledRatio = ((validDestIdx - boardingIdx) / totalSegments) * 100;
 
     let html = `
       <div class="transit-diagram-wrapper" style="--route-color: ${line.color};">
         <!-- Base Track Line & Travelled Track Container -->
         <div class="diagram-track-bar">
           <div class="diagram-track-base"></div>
-          <div class="diagram-track-travelled" style="width: ${travelledRatio}%;"></div>
+          <div class="diagram-track-travelled" style="left: ${journeyStart}%; width: ${travelledRatio}%;"></div>
         </div>
 
         <div class="diagram-stations-row">
     `;
 
     stations.forEach((st, idx) => {
-      const isOrigin = (idx === 0);
-      const isSelectedDest = (st.name === this.selectedDestination);
-      const isPassed = (idx > 0 && idx < validDestIdx);
-      const isBeyondDest = (idx > validDestIdx);
+      const isOrigin = (idx === boardingIdx);
+      const isSelectedDest = (st.name === this.dropOffStop);
+      const isSelectable = validDropNames.has(st.name);
+      const isPassed = (idx > boardingIdx && idx < validDestIdx);
+      const isBeyondDest = (idx < boardingIdx || idx > validDestIdx);
 
       let nodeClass = "diagram-station-node";
       if (isOrigin) nodeClass += " is-origin";
       if (isSelectedDest) nodeClass += " is-selected-dest";
       if (isPassed) nodeClass += " is-passed";
       if (isBeyondDest) nodeClass += " is-beyond";
+      if (isSelectable) nodeClass += " is-selectable";
 
       html += `
-        <div class="${nodeClass}" data-station="${st.name}" title="${st.label}" ${isOrigin ? "" : `role="button" tabindex="0" aria-label="Select ${st.label} as destination"`}>
+        <div class="${nodeClass}" data-station="${st.name}" title="${st.label}" ${isSelectable ? `role="button" tabindex="0" aria-label="Select ${st.label} as destination"` : ""}>
           <div class="node-marker">
             <span class="node-circle"></span>
-            ${isOrigin ? `<span class="terminal-flag origin-flag">ORIGIN</span>` : ""}
-            ${isSelectedDest ? `<span class="terminal-flag dest-flag">DESTINATION</span>` : ""}
+            ${isOrigin ? `<span class="terminal-flag origin-flag">BOARD</span>` : ""}
+            ${isSelectedDest ? `<span class="terminal-flag dest-flag">DROP-OFF</span>` : ""}
           </div>
           <div class="node-labels">
             <span class="node-code">${st.code}</span>
@@ -498,12 +585,12 @@ const TransitBoard = {
 
     container.innerHTML = html;
 
-    // Synchronized bidirectional click: clicking a station on the route line sets selectedDestination!
-    container.querySelectorAll(".diagram-station-node").forEach(node => {
+    // Route diagram updates the shared drop-off selection.
+    container.querySelectorAll(".diagram-station-node.is-selectable").forEach(node => {
       const selectStation = () => {
         const stName = node.dataset.station;
-        if (stName !== dir.originTerminal) {
-          this.setDestination(stName);
+        if (stName !== this.boardingStop) {
+          this.setDropOffStop(stName);
         }
       };
       node.addEventListener("click", selectStation);
@@ -535,18 +622,21 @@ const TransitBoard = {
     const destList = fareData.destinationFares;
 
     let html = `
-      <div class="signage-table-card" style="--route-color: ${line.color};">
+      <div class="signage-table-card fare-board-frame" style="--route-color: ${line.color};">
         <div class="signage-card-header" style="border-top-color: ${line.color};">
           <div class="header-left">
             <span class="line-badge-sm" style="background-color: ${line.color};">${line.code}</span>
             <div>
               <h2 class="card-title">FARES FROM ${dir.originDisplay}</h2>
-              <span class="card-sub">Fixed Origin: ${dir.originDisplay} • Tap any stop to select</span>
+              <span class="card-sub">Fixed origin: ${dir.originDisplay} · Tap any destination to select</span>
             </div>
           </div>
-          <div class="legend-row">
-            <span class="legend-box legend-reg">REGULAR</span>
-            <span class="legend-box legend-disc">STUDENT / SENIOR (20%)</span>
+          <div class="board-header-meta">
+            <span class="board-reference">FARE BOARD · ${line.code}-01</span>
+            <div class="legend-row">
+              <span class="legend-box legend-reg">REGULAR</span>
+              <span class="legend-box legend-disc">STUDENT / SENIOR (20%)</span>
+            </div>
           </div>
         </div>
 
@@ -570,7 +660,7 @@ const TransitBoard = {
     `;
 
     destList.forEach(item => {
-      const isSelected = (item.name === this.selectedDestination);
+      const isSelected = (item.name === this.dropOffStop);
 
       html += `
         <tr class="destination-row ${isSelected ? "is-selected-destination" : ""}" data-dest="${item.name}" role="button" tabindex="0" aria-label="Select ${item.label} as destination">
@@ -584,7 +674,7 @@ const TransitBoard = {
                 <span class="dest-name">${item.label}</span>
                 ${item.isTerminal ? `<span class="tag-hub">TERMINAL</span>` : ""}
               </div>
-              ${isSelected ? `<span class="badge-selected-tag" style="background-color: ${line.color};">SELECTED DESTINATION</span>` : ""}
+              ${isSelected ? `<span class="badge-selected-tag" style="background-color: ${line.color};">CURRENT ROUTE · SELECTED</span>` : ""}
             </div>
           </td>
           <td class="td-code col-desktop-only">${item.code}</td>
@@ -607,9 +697,9 @@ const TransitBoard = {
 
     container.innerHTML = html;
 
-    // Synchronized bidirectional click: clicking a table row sets selectedDestination!
+    // Synchronized destination selection.
     container.querySelectorAll(".destination-row").forEach(row => {
-      const selectDestination = () => this.setDestination(row.dataset.dest);
+      const selectDestination = () => this.setDropOffStop(row.dataset.dest);
       row.addEventListener("click", selectDestination);
       row.addEventListener("keydown", (event) => {
         if (event.key === "Enter" || event.key === " ") {
@@ -629,22 +719,25 @@ const TransitBoard = {
     const sel = fareData.selectedFare;
     const activeReg = sel ? sel.regular : null;
     const activeDisc = sel ? sel.discounted : null;
-    const selDestLabel = sel ? sel.label : this.selectedDestination;
+    const selDestLabel = sel ? sel.label : this.dropOffStop;
 
     // Dynamic fares list (ONLY fares used in current route/direction)
     const uniqueFares = fareData.uniqueFares;
     const usageMap = fareData.fareUsageMap;
 
     let html = `
-      <div class="signage-table-card" style="--route-color: ${line.color};">
+      <div class="signage-table-card fare-board-frame" style="--route-color: ${line.color};">
         <div class="signage-card-header yellow-header">
           <div>
             <h2 class="card-title">EXACT FARE / PASSENGER MULTIPLIER</h2>
             <span class="card-sub">Showing fares used on ${line.name} (${line.code}) • Glanceable 1 to 5 passengers</span>
           </div>
-          <div class="multiplier-legend-box">
-            <span class="legend-color-dot black-dot"></span> <span>REGULAR</span>
-            <span class="legend-color-dot red-dot"></span> <span>STUDENT / SENIOR</span>
+          <div class="board-header-meta">
+            <span class="board-reference">FARE BOARD · ${line.code}-02</span>
+            <div class="multiplier-legend-box">
+              <span class="legend-color-dot black-dot"></span> <span>REGULAR</span>
+              <span class="legend-color-dot red-dot"></span> <span>STUDENT / SENIOR</span>
+            </div>
           </div>
         </div>
 
@@ -720,11 +813,270 @@ const TransitBoard = {
     container.innerHTML = html;
   },
 
+  // Three working fare views share the same boarding/drop-off selection.
+  renderFareMode() {
+    const container = document.getElementById("fareModeContent");
+    if (!container) return;
+
+    if (this.fareMode === "from-stop") {
+      this.renderFromStopMode(container);
+    } else if (this.fareMode === "quick") {
+      this.renderQuickLookupMode(container);
+    } else {
+      this.renderAllFaresMode(container);
+    }
+
+    this.bindFareModeContentEvents(container);
+  },
+
+  renderAllFaresMode(container) {
+    const line = this.getCurrentLine();
+    const dir = this.getCurrentDirectionData();
+    const route = this.getCurrentRoute();
+    const groups = this.getBoardingStops();
+
+    const groupHtml = groups.map(origin => {
+      const destinations = this.getValidDropOffStops(origin.name);
+      if (!destinations.length) return "";
+      const rows = destinations.map(dest => {
+        const fare = FARE_DATA.getFare(route.id, origin.name, dest.name);
+        const isSelected = origin.name === this.boardingStop && dest.name === this.dropOffStop;
+        return `
+          <button type="button" class="cheat-fare-row ${isSelected ? "selected" : ""}" data-pair-origin="${origin.name}" data-pair-destination="${dest.name}">
+            <span class="cheat-destination"><small>${dest.code}</small>${dest.label}</span>
+            <strong>₱${fare.regular * this.passengerCount}</strong>
+            <strong class="discount">₱${fare.discounted * this.passengerCount}</strong>
+          </button>`;
+      }).join("");
+
+      return `
+        <details class="fare-origin-group ${origin.name === this.boardingStop ? "current-origin" : ""}" open>
+          <summary>
+            <span>FROM</span>
+            <strong>${origin.label}</strong>
+            <small>${origin.code}</small>
+            <b class="fare-group-toggle" aria-hidden="true"></b>
+          </summary>
+          <div class="cheat-column-labels"><span>DROP-OFF</span><span>REG ×${this.passengerCount}</span><span>DISC ×${this.passengerCount}</span></div>
+          <div class="cheat-fare-list">${rows}</div>
+        </details>`;
+    }).join("");
+
+    container.innerHTML = `
+      <section class="fare-board-frame conductor-sheet" style="--route-color: ${line.color};">
+        <header class="mode-board-header">
+          <div>
+            <span class="mode-kicker">CONDUCTOR CHEAT SHEET · ${line.code}-ALL</span>
+            <h2>ALL FARES</h2>
+            <p>${route.name} · Many fares visible without selecting each stop</p>
+          </div>
+          <div class="mode-header-actions">
+            ${this.renderPassengerCounter()}
+            <span class="mode-direction-tag">${dir.originCode} → ${dir.destCode}</span>
+          </div>
+        </header>
+        <div class="all-fares-grid">${groupHtml}</div>
+      </section>`;
+  },
+
+  renderFromStopMode(container) {
+    const line = this.getCurrentLine();
+    const route = this.getCurrentRoute();
+    const boarding = this.getStationMeta(this.boardingStop);
+    const boardingStops = this.getBoardingStops();
+    const destinations = this.getValidDropOffStops();
+    const rows = destinations.map(dest => {
+      const fare = FARE_DATA.getFare(route.id, this.boardingStop, dest.name);
+      const isSelected = dest.name === this.dropOffStop;
+      return `
+        <button type="button" class="from-stop-fare-row ${isSelected ? "selected" : ""}" data-drop-off="${dest.name}">
+          <span class="from-stop-name"><small>${dest.code}</small><strong>${dest.label}</strong></span>
+          <span class="from-stop-regular">₱${fare.regular * this.passengerCount}</span>
+          <span class="from-stop-discount">₱${fare.discounted * this.passengerCount}</span>
+        </button>`;
+    }).join("");
+
+    container.innerHTML = `
+      <section class="fare-board-frame from-stop-board" style="--route-color: ${line.color};">
+        <header class="mode-board-header">
+          <div>
+            <span class="mode-kicker">WORKING VIEW · ${line.code}-FROM</span>
+            <h2>FROM A STOP</h2>
+            <p>Tap a boarding stop once, then tap the fare you need</p>
+          </div>
+          <div class="mode-header-actions">
+            ${this.renderPassengerCounter()}
+            <span class="mode-direction-tag">FROM ${boarding.code}</span>
+          </div>
+        </header>
+        <div class="from-stop-selector-wrap">
+          ${this.renderStopDropdown("boarding", boardingStops, this.boardingStop, "BOARDING / SAKAY")}
+        </div>
+        <div class="from-stop-route-line"><span>FROM ${boarding.label}</span><span></span><strong>TOWARD ${this.getCurrentDirectionData().destDisplay}</strong></div>
+        <div class="from-stop-table-head"><span>DESTINATION</span><span>REG ×${this.passengerCount}</span><span>DISC ×${this.passengerCount}</span></div>
+        <div class="from-stop-fares">${rows}</div>
+      </section>`;
+  },
+
+  renderQuickLookupMode(container) {
+    const line = this.getCurrentLine();
+    const boardingStops = this.getBoardingStops();
+    const dropOffStops = this.getValidDropOffStops();
+    const fare = this.getSelectedFare();
+
+    container.innerHTML = `
+      <section class="fare-board-frame quick-lookup-board" style="--route-color: ${line.color};">
+        <header class="mode-board-header">
+          <div>
+            <span class="mode-kicker">POINT-TO-POINT LOOKUP · ${line.code}-QUICK</span>
+            <h2>QUICK FARE</h2>
+            <p>Select boarding and drop-off, then adjust passengers</p>
+          </div>
+          ${this.renderPassengerCounter()}
+        </header>
+        <div class="quick-stop-route">
+          ${this.renderStopDropdown("boarding", boardingStops, this.boardingStop, "BOARDING / SAKAY")}
+          <span class="quick-route-arrow" aria-hidden="true"><span></span><b>TO</b><span></span></span>
+          ${this.renderStopDropdown("dropoff", dropOffStops, this.dropOffStop, "DROP-OFF / BABA")}
+        </div>
+        ${fare ? `
+          <div class="quick-fare-result">
+            <div><span>REGULAR · ${this.passengerCount} PASSENGER${this.passengerCount > 1 ? "S" : ""}</span><strong>₱${fare.regular * this.passengerCount}</strong></div>
+            <div class="discount"><span>DISCOUNT · ${this.passengerCount} PASSENGER${this.passengerCount > 1 ? "S" : ""}</span><strong>₱${fare.discounted * this.passengerCount}</strong></div>
+          </div>
+        ` : `<div class="quick-no-fare">Choose a valid downstream drop-off to see the fare.</div>`}
+      </section>`;
+  },
+
+  renderStopDropdown(type, stops, selected, label) {
+    const options = stops.map(stop => `
+      <option value="${stop.name}" ${stop.name === selected ? "selected" : ""}>${stop.code} · ${stop.label}</option>`).join("");
+
+    return `
+      <label class="fare-stop-select">
+        <span>${label}</span>
+        <select data-stop-select="${type}" aria-label="${label}">${options}</select>
+      </label>`;
+  },
+
+  renderPassengerCounter() {
+    const choices = Array.from({ length: 5 }, (_, index) => {
+      const count = index + 1;
+      const selected = count === this.passengerCount;
+      return `<button type="button" data-passenger-count="${count}" aria-pressed="${selected}" class="${selected ? "selected" : ""}">${count}${selected ? " ✓" : ""}</button>`;
+    }).join("");
+    return `
+      <div class="passenger-counter" role="group" aria-label="Passenger count">
+        <span>PASSENGERS</span>
+        <div>${choices}</div>
+      </div>`;
+  },
+
+  bindFareModeContentEvents(container) {
+    container.querySelectorAll(".fare-origin-group > summary").forEach(summary => {
+      summary.addEventListener("click", event => {
+        if (window.matchMedia("(min-width: 640px)").matches) event.preventDefault();
+      });
+    });
+
+    container.querySelectorAll("[data-stop-select]").forEach(select => {
+      select.addEventListener("change", () => {
+        if (select.dataset.stopSelect === "boarding") {
+          this.setBoardingStop(select.value);
+        } else {
+          this.setDropOffStop(select.value);
+        }
+      });
+    });
+
+    container.querySelectorAll("[data-passenger-count]").forEach(button => {
+      button.addEventListener("click", () => this.setPassengerCount(button.dataset.passengerCount));
+    });
+
+    container.querySelectorAll("[data-drop-off]").forEach(row => {
+      row.addEventListener("click", () => this.setDropOffStop(row.dataset.dropOff));
+    });
+
+    container.querySelectorAll("[data-pair-origin]").forEach(row => {
+      row.addEventListener("click", () => {
+        this.boardingStop = row.dataset.pairOrigin;
+        this.dropOffStop = row.dataset.pairDestination;
+        this.matrixSelectionNotice = false;
+        this.render();
+        this.saveState();
+      });
+    });
+  },
+
+  openStopPicker({ title, stops, selected, onSelect }) {
+    this.stopPickerContext = { title, stops, selected, onSelect };
+    const modal = document.getElementById("stopPickerModal");
+    const titleEl = document.getElementById("stopPickerTitle");
+    const search = document.getElementById("stopPickerSearch");
+    if (!modal) return;
+    if (titleEl) titleEl.textContent = title;
+    if (search) search.value = "";
+    this.renderStopPickerOptions();
+    modal.style.display = "flex";
+    document.body.classList.add("modal-open");
+    requestAnimationFrame(() => search?.focus());
+  },
+
+  renderStopPickerOptions(query = "") {
+    const list = document.getElementById("stopPickerList");
+    if (!list || !this.stopPickerContext) return;
+    const normalized = query.trim().toLowerCase();
+    const stops = this.stopPickerContext.stops.filter(stop => !normalized || `${stop.code} ${stop.label} ${stop.name}`.toLowerCase().includes(normalized));
+    list.innerHTML = stops.length ? stops.map((stop, index) => `
+      <button type="button" class="stop-picker-option ${stop.name === this.stopPickerContext.selected ? "selected" : ""}" data-stop-index="${index}" role="option" aria-selected="${stop.name === this.stopPickerContext.selected}">
+        <span>${stop.code}</span><strong>${stop.label}</strong>${stop.sub ? `<small>${stop.sub}</small>` : ""}
+      </button>`).join("") : `<p class="stop-picker-empty">No matching stops.</p>`;
+
+    list.querySelectorAll("[data-stop-index]").forEach((button, index) => {
+      button.addEventListener("click", () => {
+        const stop = stops[index];
+        const callback = this.stopPickerContext?.onSelect;
+        this.closeStopPicker();
+        callback?.(stop);
+      });
+    });
+  },
+
+  closeStopPicker() {
+    const modal = document.getElementById("stopPickerModal");
+    if (modal) modal.style.display = "none";
+    this.stopPickerContext = null;
+    document.body.classList.remove("modal-open");
+  },
+
+  updateFareModeControls() {
+    document.querySelectorAll("[data-fare-mode]").forEach(button => {
+      const isActive = button.dataset.fareMode === this.fareMode;
+      button.classList.toggle("active", isActive);
+      button.setAttribute("aria-selected", isActive ? "true" : "false");
+    });
+  },
+
+  renderActiveDriveContext() {
+    const element = document.getElementById("activeDriveContext");
+    if (!element) return;
+    const trip = window.TripsManager?.state?.activeTrip;
+    if (!trip) {
+      element.hidden = true;
+      return;
+    }
+    const origin = this.getStationMeta(trip.originStop || trip.origin);
+    const destination = this.getStationMeta(trip.destinationStop || trip.destination);
+    element.textContent = `CURRENT DRIVE · ${origin.code} → ${destination.code}`;
+    element.hidden = false;
+  },
+
   // 6. POINT-TO-POINT FARE MATRIX (Full Authentic Railway Fare Table)
   renderMatrixTable() {
     const container = document.getElementById("pointToPointMatrixContainer");
     if (!container) return;
 
+    const line = this.getCurrentLine();
     const dir = this.getCurrentDirectionData();
     const routeId = dir.routeId;
     const route = FARE_DATA.getRoute(routeId);
@@ -732,20 +1084,32 @@ const TransitBoard = {
 
     const origins = route.origins;
     const destinations = route.destinations;
+    const selectedFare = this.getSelectedFare();
 
     let html = `
-      <div class="signage-table-card matrix-card">
-        <div class="signage-card-header">
+      <div class="signage-table-card fare-board-frame matrix-card" style="--route-color: ${line.color};">
+        <div class="signage-card-header" style="border-top-color: ${line.color};">
           <div>
             <h2 class="card-title">POINT-TO-POINT FARE MATRIX</h2>
             <span class="card-sub">${route.name} • Cross-reference point-to-point fares</span>
           </div>
-          <div class="matrix-key">
-            <span><b>DARK</b> = Regular</span>
-            <span class="key-sep">/</span>
-            <span class="text-discount"><b>RED</b> = Student / Senior / PWD</span>
+          <div class="board-header-meta">
+            <span class="board-reference">FARE BOARD · ${line.code}-03</span>
+            <div class="matrix-key">
+              <span><b>DARK</b> = Regular</span>
+              <span class="key-sep">/</span>
+              <span class="text-discount"><b>RED</b> = Student / Senior / PWD</span>
+            </div>
           </div>
         </div>
+
+        ${this.matrixSelectionNotice && selectedFare ? `
+          <div class="matrix-selection-result">
+            <span><b>${this.getStationMeta(this.boardingStop).label}</b> → <b>${this.getStationMeta(this.dropOffStop).label}</b></span>
+            <strong>REG ₱${selectedFare.regular}</strong>
+            <strong class="text-discount">DISC ₱${selectedFare.discounted}</strong>
+            <button type="button" class="btn-open-quick">OPEN QUICK LOOKUP</button>
+          </div>` : ""}
 
         <div class="matrix-overflow-cue" aria-hidden="true">← SWIPE TO VIEW MORE →</div>
         <div class="matrix-scroll-pane">
@@ -767,7 +1131,7 @@ const TransitBoard = {
     `;
 
     destinations.forEach(dest => {
-      const isDestSelected = (dest === this.selectedDestination);
+      const isDestSelected = (dest === this.dropOffStop);
       html += `
         <tr class="${isDestSelected ? "dest-row-highlight" : ""}" data-dest="${dest}">
           <th class="matrix-dest-header ${isDestSelected ? "dest-th-highlight" : ""}">${dest}</th>
@@ -775,7 +1139,7 @@ const TransitBoard = {
 
       origins.forEach(orig => {
         const fare = FARE_DATA.getFare(routeId, orig, dest);
-        const isSelectedCell = (orig === dir.originTerminal && dest === this.selectedDestination);
+        const isSelectedCell = (orig === this.boardingStop && dest === this.dropOffStop);
 
         if (fare) {
           html += `
@@ -843,8 +1207,13 @@ const TransitBoard = {
       });
 
       const selectCellDestination = () => {
+        const orig = cell.dataset.orig;
         const dest = cell.dataset.dest;
-        this.setDestination(dest);
+        this.boardingStop = orig;
+        this.dropOffStop = dest;
+        this.matrixSelectionNotice = true;
+        this.render();
+        this.saveState();
       };
       cell.addEventListener("click", selectCellDestination);
       cell.addEventListener("keydown", (event) => {
@@ -853,6 +1222,12 @@ const TransitBoard = {
           selectCellDestination();
         }
       });
+    });
+
+    container.querySelector(".btn-open-quick")?.addEventListener("click", () => {
+      this.matrixSelectionNotice = false;
+      this.setFareMode("quick");
+      document.getElementById("fareModeContent")?.scrollIntoView({ block: "start" });
     });
   },
 
@@ -869,33 +1244,25 @@ const TransitBoard = {
       this.toggleDirection();
     });
 
-    // Mobile view tabs
-    document.querySelectorAll(".mobile-tab-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        this.setMobileView(btn.dataset.view);
-      });
+    document.querySelectorAll("[data-fare-mode]").forEach(button => {
+      button.addEventListener("click", () => this.setFareMode(button.dataset.fareMode));
     });
 
-  },
-
-  setMobileView(view) {
-    this.mobileActiveView = view;
-    this.updateMobileView();
-  },
-
-  updateMobileView() {
-    document.querySelectorAll(".mobile-tab-btn").forEach(btn => {
-      const isActive = (btn.dataset.view === this.mobileActiveView);
-      btn.classList.toggle("active", isActive);
-      btn.setAttribute("aria-selected", isActive ? "true" : "false");
+    document.getElementById("btnTerminalToTerminal")?.addEventListener("click", () => {
+      this.setTerminalToTerminal();
     });
 
-    const content = document.querySelector(".transit-main-content");
-    if (content) content.dataset.mobileView = this.mobileActiveView;
+    document.getElementById("btnCloseStopPicker")?.addEventListener("click", () => this.closeStopPicker());
+    document.getElementById("stopPickerSearch")?.addEventListener("input", event => this.renderStopPickerOptions(event.target.value));
+    document.getElementById("stopPickerModal")?.addEventListener("click", event => {
+      if (event.target.id === "stopPickerModal") this.closeStopPicker();
+    });
   }
 };
 
-window.TransitBoard = TransitBoard;
+if (typeof window !== "undefined") {
+  window.TransitBoard = TransitBoard;
+}
 
 if (typeof module !== "undefined" && module.exports) {
   module.exports = TransitBoard;
