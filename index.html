@@ -248,6 +248,18 @@
           </div>
 
           <div class="metric-card">
+            <span class="metric-label">AVG DRIVE TIME</span>
+            <div id="metricAvgDrivingTime" class="metric-value">0m</div>
+            <span id="metricAvgDrivingTimeSub" class="metric-sub">BASED ON COMPLETED TRIPS</span>
+          </div>
+
+          <div class="metric-card">
+            <span class="metric-label">MOST LOGGED STOP</span>
+            <div id="metricTopCustomStop" class="metric-value metric-value-stop">—</div>
+            <span id="metricTopCustomStopSub" class="metric-sub">CUSTOM TRIPS ONLY</span>
+          </div>
+
+          <div class="metric-card">
             <span class="metric-label">EXP CHANGE</span>
             <div id="metricExpChange" class="metric-value">—</div>
             <span class="metric-sub">OBSERVED CHANGE</span>
@@ -316,10 +328,32 @@
                 <span id="activeTripStartWallet">0 Coins • ₱0 Cash</span>
               </div>
               <div class="reminder-row">
-                <span class="reminder-label">PASSENGERS / HELP</span>
-                <span id="activeTripPassengerStaff">1 passenger · No hired help</span>
+                <span class="reminder-label">HIRED HELP</span>
+                <span id="activeTripStaff">No hired help</span>
               </div>
             </div>
+
+            <section id="activeCustomStopPanel" class="active-custom-stop-panel" hidden aria-labelledby="activeCustomStopTitle">
+              <div class="active-custom-stop-header">
+                <div>
+                  <span class="mode-kicker">LIVE DROP-OFF LOG</span>
+                  <h3 id="activeCustomStopTitle">CUSTOM STOPS</h3>
+                </div>
+                <span id="activeCustomStopCount" class="active-stop-count">0 LOGGED</span>
+              </div>
+              <div class="active-passenger-control">
+                <div><span class="form-label">PASSENGERS ONBOARD</span><small id="activeCustomPassengerCapacity">MAX 18</small></div>
+                <div class="passenger-stepper" role="group" aria-label="Passengers currently onboard">
+                  <button type="button" id="btnActivePassengerMinus" aria-label="Remove one passenger">−</button>
+                  <strong id="activeCustomPassengerCount">18</strong>
+                  <button type="button" id="btnActivePassengerPlus" aria-label="Add one passenger">+</button>
+                </div>
+              </div>
+              <p class="form-helper">Adjust the onboard count after passengers board or get off, then tap the reached stop. Your chosen destination is recorded automatically when the trip ends.</p>
+              <div id="activeCustomStopButtons" class="active-custom-stop-buttons"></div>
+              <div id="activeCustomStopTimeline" class="active-custom-stop-timeline"></div>
+              <button type="button" id="btnUndoCustomStop" class="btn-undo-stop" hidden>UNDO LAST STOP</button>
+            </section>
 
             <div class="active-actions-row">
               <button type="button" id="btnActiveTripEnd" class="btn-action-end-trip">
@@ -354,6 +388,42 @@
                 </div>
               </div>
 
+              <div id="fullRouteLoadCard" class="auto-load-card">
+                <div class="auto-load-summary">
+                  <div><span class="form-label">AUTOMATIC FULL LOAD</span><strong id="fullRoutePassengerLoad">SELECTED JEEP CAPACITY</strong></div>
+                  <span id="fullRouteCapacityNote">Uses your selected jeep</span>
+                </div>
+                <div class="sabit-native-controls">
+                  <label class="sabit-count-field" for="tripSabitCount">
+                    <span>SABIT COUNT · OPTIONAL</span>
+                    <select id="tripSabitCount" class="form-select">
+                      <option value="0">NONE</option>
+                      <option value="1">+1 SABIT</option>
+                      <option value="2">+2 SABIT</option>
+                      <option value="3">+3 SABIT</option>
+                    </select>
+                  </label>
+                  <span class="sabit-native-note">Added above the selected jeep’s preset seating capacity.</span>
+                </div>
+                <p class="form-helper">Full routes use the selected jeep’s seated capacity automatically. Add up to three sabit only when applicable.</p>
+              </div>
+
+              <div id="customRouteLoadCard" class="auto-load-card custom-load-card" hidden>
+                <div class="auto-load-summary">
+                  <div><span class="form-label">STARTING PASSENGERS</span><strong id="customRoutePassengerLoad">SELECTED JEEP CAPACITY</strong></div>
+                  <span id="customRouteCapacityNote">Uses your selected jeep</span>
+                </div>
+                <div class="custom-load-adjuster">
+                  <span>ADJUST BEFORE DEPARTURE</span>
+                  <div class="passenger-stepper" role="group" aria-label="Starting passengers for custom trip">
+                    <button type="button" id="btnCustomPassengerMinus" aria-label="Remove one starting passenger">−</button>
+                    <strong id="customPassengerCount">18</strong>
+                    <button type="button" id="btnCustomPassengerPlus" aria-label="Add one starting passenger">+</button>
+                  </div>
+                </div>
+                <p class="form-helper">Custom trips start at the selected jeep’s maximum capacity. Use add or remove when the actual starting load is different.</p>
+              </div>
+
               <!-- Origin & Destination with Quick Reverse -->
               <div class="form-row-stations">
                 <div class="form-group flex-1">
@@ -372,17 +442,6 @@
                   <button type="button" id="tripDestPicker" class="stop-picker-field" disabled>
                     <span class="stop-picker-code">SR</span><strong>MALOLOS / STO. ROSARIO</strong><span class="stop-picker-caret">▾</span>
                   </button>
-                </div>
-              </div>
-
-              <div class="form-group">
-                <span class="form-label">PASSENGERS</span>
-                <div class="direct-passenger-selector" role="group" aria-label="Passengers for this trip">
-                  <button type="button" class="passenger-choice active" data-trip-passengers="1" aria-pressed="true">1</button>
-                  <button type="button" class="passenger-choice" data-trip-passengers="2" aria-pressed="false">2</button>
-                  <button type="button" class="passenger-choice" data-trip-passengers="3" aria-pressed="false">3</button>
-                  <button type="button" class="passenger-choice" data-trip-passengers="4" aria-pressed="false">4</button>
-                  <button type="button" class="passenger-choice" data-trip-passengers="5" aria-pressed="false">5</button>
                 </div>
               </div>
 
@@ -775,6 +834,7 @@
               <li>Selected driver vehicle (Jeep) and passenger capacity</li>
               <li>Starting and ending in-game wallet values (Coins and Cash)</li>
               <li>Trip routes, start and end timestamps, and driving durations</li>
+              <li>Custom drop-off/onboard counts and full-route capacity/sabit totals</li>
               <li>Calculated earnings differences and driving history logbook</li>
               <li>Acknowledgement of the local storage notice (<code>pamasahe_trips_privacy_acknowledged</code>)</li>
             </ul>
@@ -946,6 +1006,7 @@
         <div class="end-trip-route-banner">
           <span class="stop-role">COMPLETING TRIP:</span>
           <strong id="endModalRouteTitle">BULAKAN / SAN JOSE ➔ MALOLOS</strong>
+          <span id="endModalTripTiming" class="end-trip-timing">Started --:-- · Elapsed 0m 00s</span>
           <div class="end-trip-baseline-strip">
             <span>Started with: <strong id="endModalStartCoins">0 Coins</strong> • <strong id="endModalStartCash">₱0</strong></span>
           </div>
@@ -1000,10 +1061,13 @@
         <div id="endTripWarning" class="significant-warning" role="alert" hidden></div>
 
         <div class="modal-action-zone">
-          <button type="button" id="btnConfirmEndTrip" class="btn-continue-transit">
-            <span id="btnConfirmEndTripLabel">SAVE TRIP</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-          </button>
+          <div class="modal-two-btn-row">
+            <button type="button" id="btnGoBackEndTrip" class="btn-transit-secondary">GO BACK</button>
+            <button type="button" id="btnConfirmEndTrip" class="btn-continue-transit">
+              <span id="btnConfirmEndTripLabel">SAVE TRIP</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -1084,7 +1148,8 @@
       </div>
 
       <div class="modal-signage-body">
-        <p class="notice-lead">Are you sure you want to cancel the current trip? It will be discarded and not counted in your completed trips or earnings statistics.</p>
+        <div id="cancelTripSummary" class="confirmation-trip-summary">Current route details unavailable.</div>
+        <p class="notice-lead">This trip will not count toward completed-trip statistics.</p>
 
         <div class="modal-action-zone">
           <div class="modal-two-btn-row">
@@ -1132,13 +1197,6 @@
         <div class="form-group">
           <label for="editJeepSelect" class="form-label">VEHICLE (JEEP)</label>
           <select id="editJeepSelect" class="form-select"></select>
-        </div>
-
-        <div class="form-group">
-          <span class="form-label">PASSENGERS</span>
-          <div class="direct-passenger-selector" role="group" aria-label="Correct passenger count">
-            <button type="button" class="passenger-choice" data-edit-passengers="1">1</button><button type="button" class="passenger-choice" data-edit-passengers="2">2</button><button type="button" class="passenger-choice" data-edit-passengers="3">3</button><button type="button" class="passenger-choice" data-edit-passengers="4">4</button><button type="button" class="passenger-choice" data-edit-passengers="5">5</button>
-          </div>
         </div>
 
         <div class="wallet-inputs-grid">
@@ -1199,12 +1257,13 @@
       </div>
 
       <div class="modal-signage-body">
-        <p class="notice-lead">Delete this trip? This only removes the trip record from this device's browser logbook.</p>
+        <div id="deleteTripSummary" class="confirmation-trip-summary">Recorded trip details unavailable.</div>
+        <p class="notice-lead">This will recalculate your history and player overview.</p>
 
         <div class="modal-action-zone">
           <div class="modal-two-btn-row">
             <button type="button" id="btnDismissDeleteTrip" class="btn-transit-secondary">
-              <span>CANCEL</span>
+              <span>KEEP</span>
             </button>
             <button type="button" id="btnConfirmDeleteTrip" class="btn-transit-danger">
               <span>DELETE</span>
@@ -1351,6 +1410,14 @@
     });
 
     if ("serviceWorker" in navigator) {
+      const hadServiceWorkerController = Boolean(navigator.serviceWorker.controller);
+      let reloadingForServiceWorkerUpdate = false;
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (hadServiceWorkerController && !reloadingForServiceWorkerUpdate) {
+          reloadingForServiceWorkerUpdate = true;
+          window.location.reload();
+        }
+      });
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./service-worker.js").catch(() => {});
       });

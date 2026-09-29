@@ -8,11 +8,14 @@ A fast, offline-capable PWA fare companion with a light Philippine transit-infor
 
 - **👀 All Fares Cheat Sheet**: Shows many boarding-to-drop-off fares simultaneously for zero-click conductor reference.
 - **📍 From a Stop**: Select the current boarding stop and immediately see every valid downstream fare.
-- **⚡ Quick Lookup**: Shared boarding/drop-off selection with instant regular, discounted, and 1–5 passenger totals.
-- **🔍 Fast Stop Picker**: Searchable route-order list on desktop and a compact bottom sheet on mobile.
+- **⚡ Quick Lookup**: Route-aware boarding/drop-off dropdowns with instant regular, discounted, and direct 1–5 passenger totals.
+- **👥 Direct Passenger Selection**: One-tap 1–5 controls in Fare Guide for instant passenger totals.
+- **🛣️ Trip Operations**: Jeep-capacity P2P loads with optional 0–3 sabit, plus adjustable onboard counts and one-tap drop-off logging for custom trips.
+- **⏱️ Driver Insights**: Filter-aware average drive time and most frequently logged custom stop.
 - **⇅ Direction-Aware Stops**: Only destinations ahead in the selected route direction are offered.
 - **📊 Interactive Fare Matrix**: Selecting a valid cell updates the shared stops and exposes a contextual quick-fare result.
-- **🚌 Flexible Trip Logbook**: My Trips supports both full-route driving runs and direction-valid custom stops.
+- **🚌 Reliable Trip Logbook**: Full/custom routes, required wallet baselines, optional EXP/Reputation, hired staff, observed changes, and adjusted net.
+- **💾 Versioned Local Backups**: Schema migrations, restore preview, duplicate-safe merge, guarded replace, and corruption recovery without cloud synchronization.
 - **📱 Mobile-First Companion Panel**: Designed for 360px–430px widths and split-screen gameplay use.
 - **📴 100% Offline PWA**: Installable to home screen with offline caching via Service Worker.
 

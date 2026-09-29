@@ -27,6 +27,7 @@
 }
 
 @layer base {
+  [hidden] { display: none !important; }
   html { @apply min-h-full bg-canvas; }
   body { @apply m-0 min-h-screen bg-canvas font-sans text-ink antialiased; background-image: url("../icons/street-pattern.svg"); background-size: 760px 360px; }
   button, input, select { font: inherit; }
@@ -449,6 +450,7 @@
   .metric-card { @apply flex min-h-28 flex-col justify-center bg-board px-4 py-3; }
   .metric-label, .metric-sub { @apply text-[9px] font-black tracking-[.08em] text-muted; }
   .metric-value { font-family: var(--font-display); font-stretch: condensed; @apply my-1 text-2xl font-black tracking-[.02em] tabular-nums text-ink; }
+  .metric-value-stop { @apply text-base leading-tight; }
   .metric-value.positive, .earning-cash.positive, .preview-delta.positive, .res-delta-badge.positive { @apply text-success; }
   .metric-value.negative, .earning-cash.negative, .preview-delta.negative, .res-delta-badge.negative { @apply text-discount; }
   .trips-main-split { @apply grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]; }
@@ -467,6 +469,23 @@
   .timer-started-sub { @apply text-[10px] text-muted; }
   .active-vehicle-reminder { @apply grid grid-cols-1 divide-y divide-line border-b border-line px-4 sm:grid-cols-2 sm:divide-x sm:divide-y-0; }
   .reminder-row { @apply flex items-center justify-between gap-3 px-2 py-3 text-xs; }
+  .active-custom-stop-panel { @apply border-b border-line bg-sky-50 p-4; }
+  .active-custom-stop-header { @apply flex items-center justify-between gap-3; }
+  .active-custom-stop-header h3 { font-family: var(--font-display); font-stretch: condensed; @apply m-0 text-base font-black tracking-[.05em] text-brand; }
+  .active-stop-count { @apply bg-brand px-2 py-1 text-[8px] font-black tracking-wide text-white; }
+  .active-custom-stop-panel .form-helper { @apply px-0 py-2; }
+  .active-passenger-control { @apply my-3 flex items-center justify-between gap-3 border-y border-line bg-white p-3; }
+  .active-passenger-control > div:first-child { @apply flex flex-col gap-1; }
+  .active-passenger-control small { @apply text-[8px] font-black tracking-wide text-muted; }
+  .active-custom-stop-buttons { @apply grid grid-cols-2 gap-2; }
+  .btn-log-custom-stop { @apply flex min-h-12 items-center gap-2 border border-brand bg-white px-3 text-left text-[10px] font-black text-brand hover:bg-brand hover:text-white; }
+  .btn-log-custom-stop.next { @apply col-span-full bg-brand text-white; box-shadow: inset 0 -3px 0 var(--color-kalsada); }
+  .btn-log-custom-stop small { @apply grid size-7 shrink-0 place-items-center bg-sky-100 text-[8px] text-brand; }
+  .btn-log-custom-stop.next small { @apply bg-white/15 text-white; }
+  .active-custom-stop-timeline { @apply mt-3 flex flex-wrap gap-1.5; }
+  .logged-stop-chip { @apply inline-flex items-center gap-1 bg-white px-2 py-1 text-[8px] font-bold text-muted; }
+  .logged-stop-chip strong { @apply text-brand; }
+  .btn-undo-stop { @apply mt-3 min-h-9 border border-line bg-white px-3 text-[8px] font-black tracking-wide text-muted hover:border-discount hover:text-discount; }
   .active-actions-row { @apply grid grid-cols-[1fr_auto] gap-2 p-4; }
   .btn-action-cancel-trip, .btn-transit-secondary, .btn-transit-danger { @apply inline-flex min-h-12 items-center justify-center border border-line px-4 text-xs font-black tracking-wide text-muted hover:bg-slate-50; }
   .btn-transit-danger { @apply border-discount text-discount hover:bg-red-50; }
@@ -494,9 +513,6 @@
   .wallet-input-group small { @apply mt-1 block text-[9px] text-muted; }
   .wallet-card-header-stacked { @apply flex-col items-start; }
   .wallet-card-header-stacked .wallet-header-sub { @apply max-w-2xl leading-relaxed; }
-  .direct-passenger-selector { @apply grid grid-cols-5 border border-brand bg-white; }
-  .passenger-choice { @apply min-h-11 border-r border-line text-xs font-black text-brand last:border-r-0 hover:bg-sky-50; }
-  .passenger-choice.active { @apply bg-brand text-white; box-shadow: inset 0 -3px 0 var(--color-kalsada); }
   .progressive-form-card { @apply border border-line bg-white; }
   .progressive-form-card > summary { @apply flex min-h-11 cursor-pointer list-none items-center justify-between bg-[#f7f4e9] px-3 text-[10px] font-black tracking-[.1em] text-brand; }
   .progressive-form-card > summary::-webkit-details-marker { display: none; }
@@ -534,6 +550,22 @@
   .trip-type-switcher { @apply grid grid-cols-2 border border-line bg-canvas; }
   .trip-type-btn { @apply min-h-10 border-r border-line text-[9px] font-black tracking-[.1em] text-muted last:border-r-0 hover:bg-sky-50 hover:text-brand; }
   .trip-type-btn.active { @apply bg-brand text-white; box-shadow: inset 0 -3px 0 var(--color-kalsada); }
+  .auto-load-card { @apply border border-brand bg-sky-50; }
+  .auto-load-card[hidden] { display: none; }
+  .auto-load-summary { @apply flex items-center justify-between gap-3 border-b border-line p-3; }
+  .auto-load-summary > div { @apply flex flex-col gap-1; }
+  .auto-load-summary strong { @apply text-lg font-black text-brand-strong; }
+  .auto-load-summary > span { @apply text-right text-[9px] font-bold text-muted; }
+  .sabit-native-controls { @apply grid grid-cols-[9rem_minmax(0,1fr)] items-center gap-3 p-3; }
+  .sabit-count-field { @apply flex flex-col justify-center gap-1; }
+  .sabit-count-field > span { @apply text-[8px] font-black tracking-wide text-muted; }
+  .sabit-count-field .form-select { @apply min-h-11 cursor-pointer border-brand font-black text-brand; touch-action: manipulation; }
+  .sabit-native-note { @apply text-[9px] leading-relaxed text-muted; }
+  .custom-load-adjuster { @apply flex items-center justify-between gap-3 p-3; }
+  .custom-load-adjuster > span { @apply text-[8px] font-black tracking-wide text-muted; }
+  .passenger-stepper { @apply grid grid-cols-[2.75rem_4.5rem_2.75rem] border border-brand bg-white; }
+  .passenger-stepper button { @apply grid min-h-11 place-items-center bg-sky-50 text-lg font-black text-brand hover:bg-brand hover:text-white disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-300; touch-action: manipulation; }
+  .passenger-stepper strong { @apply grid min-h-11 place-items-center border-x border-line text-lg font-black tabular-nums text-ink; }
   .stop-picker-field { @apply grid min-h-11 w-full grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-2 border border-line bg-white px-2 text-left hover:border-brand disabled:cursor-default disabled:bg-slate-50; }
   .stop-picker-field .stop-picker-code { @apply grid size-7 place-items-center bg-brand text-[8px] font-black text-white; }
   .stop-picker-field strong { @apply truncate text-xs font-black text-ink; }
@@ -562,7 +594,7 @@
   .trip-route-display strong { font-family: var(--font-display); font-stretch: condensed; @apply truncate text-sm tracking-[.035em]; }
   .trip-route-display .arrow-svg { @apply size-4 shrink-0 text-brand-bright; }
   .trip-vehicle-sub { @apply mt-1 truncate text-[9px] text-muted; }
-  .trip-passenger-sub { @apply mt-1 text-[8px] font-black tracking-wide text-brand; }
+  .trip-operation-sub { @apply mt-1 text-[8px] font-black leading-relaxed tracking-wide text-brand; }
   .trip-card-earnings-col { @apply text-right; }
   .earning-cash, .earning-coins { @apply text-xs font-black tabular-nums; }
   .earning-adjusted { @apply mt-1 text-xs font-black tabular-nums; }
@@ -600,7 +632,11 @@
   .jeep-item-cap { @apply text-[9px] text-muted; }
   .end-trip-route-banner { @apply border-l-4 border-brand bg-sky-50 p-4; }
   .end-trip-route-banner strong { @apply mt-1 block text-sm text-ink; }
+  .end-trip-timing { @apply mt-1 block text-[10px] font-bold text-muted; }
   .end-trip-baseline-strip { @apply mt-2 text-[10px] text-muted; }
+  .confirmation-trip-summary { @apply flex flex-col gap-1 border-l-4 border-brand bg-sky-50 p-4; }
+  .confirmation-trip-summary strong { font-family: var(--font-display); font-stretch: condensed; @apply text-base font-black tracking-[.035em] text-ink; }
+  .confirmation-trip-summary span { @apply text-[10px] text-muted; }
   .end-trip-preview-grid { @apply grid grid-cols-2 divide-x divide-line border-y border-line; }
   .preview-col { @apply flex flex-col p-3; }
   .preview-label, .res-label { @apply text-[9px] font-black tracking-wide text-muted; }
@@ -829,6 +865,11 @@
   .trips-main-split { @apply gap-2; }
   .active-route-sign { @apply gap-2; }
   .active-stop-name { @apply text-sm; }
+  .active-custom-stop-panel { @apply p-3; }
+  .active-custom-stop-buttons { @apply grid-cols-1; }
+  .btn-log-custom-stop.next { @apply col-span-1; }
+  .sabit-native-controls { @apply grid-cols-1; }
+  .custom-load-adjuster, .active-passenger-control { @apply items-stretch; }
   .setup-header, .history-header { @apply gap-2 px-3 py-2.5; }
   .setup-form-body { @apply gap-3 p-3; }
   .stats-input-grid { @apply grid-cols-2; }

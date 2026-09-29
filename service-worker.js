@@ -1,4 +1,4 @@
-const CACHE_NAME = "pamasahe-cache-v14";
+const CACHE_NAME = "pamasahe-cache-v20";
 const ASSETS_TO_CACHE = [
   "./",
   "./index.html",
@@ -41,30 +41,13 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-// Fetch: Cache-First strategy with fallback
+// Fetch: Network-first so deployed UI fixes appear on the next normal reload.
+// Cached assets remain available when the network is unavailable.
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
 
   event.respondWith(
-    caches.match(event.request).then((cachedResponse) => {
-      if (cachedResponse) {
-        // Return cached immediately, then fetch update in background
-        fetch(event.request)
-          .then((networkResponse) => {
-            if (networkResponse && networkResponse.status === 200) {
-              caches.open(CACHE_NAME).then((cache) => {
-                cache.put(event.request, networkResponse);
-              });
-            }
-          })
-          .catch(() => {
-            // Ignore network errors when offline
-          });
-        return cachedResponse;
-      }
-
-      // Not in cache: fetch from network
-      return fetch(event.request).then((networkResponse) => {
+    fetch(event.request).then((networkResponse) => {
         if (!networkResponse || networkResponse.status !== 200 || networkResponse.type !== "basic") {
           return networkResponse;
         }
@@ -75,12 +58,11 @@ self.addEventListener("fetch", (event) => {
         });
 
         return networkResponse;
-      }).catch(() => {
-        // If offline and request is for page, return cached index.html
-        if (event.request.mode === "navigate") {
-          return caches.match("./index.html");
-        }
-      });
-    })
+      }).catch(async () => {
+        const cachedResponse = await caches.match(event.request);
+        if (cachedResponse) return cachedResponse;
+        if (event.request.mode === "navigate") return caches.match("./index.html");
+        return Response.error();
+      })
   );
 });

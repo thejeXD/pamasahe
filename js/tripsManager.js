@@ -19,7 +19,7 @@ const TripsManager = {
   PRIVACY_KEY: "pamasahe_trips_privacy_acknowledged",
 
   state: {
-    version: 3,
+    version: 5,
     selectedVehicleId: "sarao-custombuilt-m2",
     currentWallet: { coins: null, cash: null },
     playerStats: { cash: null, coins: null, exp: null, reputation: null, updatedAt: null, source: null },
@@ -34,8 +34,8 @@ const TripsManager = {
   activeTimerInterval: null,
   activeModule: "fares", // "fares" or "trips"
   tripType: "full",
-  tripPassengerCount: 1,
-  editPassengerCount: 1,
+  sabitCount: 0,
+  customPassengerCount: null,
   tripCustomOriginName: null,
   tripCustomDestName: null,
   pendingImport: null,
@@ -75,6 +75,9 @@ const TripsManager = {
     }
     const result = storage.load();
     this.state = { ...this.state, ...result.state };
+    if (!this.JEEPS.some(jeep => jeep.id === this.state.selectedVehicleId)) {
+      this.state.selectedVehicleId = this.JEEPS[0].id;
+    }
     if (!result.ok || result.invalidRecords?.length || result.saveError) {
       this.dataLoadIssue = {
         message: result.saveError ? "Migrated trip data could not be saved." : result.ok ? `${result.invalidRecords.length} invalid record(s) were skipped.` : "Saved trip data could not be read.",
@@ -245,9 +248,11 @@ const TripsManager = {
         this.state.selectedVehicleId = previousVehicleId;
         return;
       }
+      const jeep = this.getSelectedJeep();
+      this.customPassengerCount = jeep.capacity;
       this.closeJeepSetupModal();
-      this.renderJeepDisplay();
-      this.showToast("Jeep updated.", "success");
+      this.renderAll();
+      this.showToast(`${jeep.name} selected · ${jeep.capacity}-passenger capacity.`, "success");
     }
   },
 
@@ -261,10 +266,112 @@ const TripsManager = {
     // Also update setup card indicator
     const setupJeepName = document.getElementById("setupJeepBadgeName");
     if (setupJeepName) setupJeepName.textContent = `${jeep.name} (Cap ${jeep.capacity})`;
+    this.renderTripLoadSetup();
   },
 
   getTransitBoard() {
     return window.TransitBoard || (typeof TransitBoard !== "undefined" ? TransitBoard : null);
+  },
+
+  getTripRouteStations(trip) {
+    const tb = this.getTransitBoard();
+    const stations = tb?.lines?.[trip?.routeId]?.[trip?.direction]?.stations || [];
+    if (!stations.length) return [];
+    const originIndex = stations.findIndex(stop => stop.name === trip.originStop);
+    const destinationIndex = stations.findIndex(stop => stop.name === trip.destinationStop);
+    if (originIndex < 0 || destinationIndex <= originIndex) return [];
+    return stations.slice(originIndex + 1, destinationIndex + 1);
+  },
+
+  logCustomStop(stopName) {
+    const trip = this.state.activeTrip;
+    if (!trip || trip.tripType !== "custom") return;
+    const candidates = this.getTripRouteStations(trip);
+    const stopIndex = candidates.findIndex(item => item.name === stopName);
+    const lastLoggedIndex = (trip.stopLogs || []).reduce((highest, item) => Math.max(highest, candidates.findIndex(stop => stop.name === item.name)), -1);
+    const stop = candidates[stopIndex];
+    if (stopIndex <= lastLoggedIndex) return;
+    if (!stop || (trip.stopLogs || []).some(item => item.name === stop.name)) return;
+    const previous = structuredClone(trip.stopLogs || []);
+    trip.stopLogs = [...previous, { name: stop.name, label: stop.label, code: stop.code, reachedAt: Date.now(), passengerLoad: trip.currentPassengerLoad }];
+    if (!this.saveState()) {
+      this.state.activeTrip.stopLogs = previous;
+      return;
+    }
+    this.renderActiveCustomStops();
+    this.showToast(`${stop.label} logged.`, "success");
+  },
+
+  undoLastCustomStop() {
+    const trip = this.state.activeTrip;
+    if (!trip || trip.tripType !== "custom" || !trip.stopLogs?.length) return;
+    const previous = structuredClone(trip.stopLogs);
+    const removed = trip.stopLogs[trip.stopLogs.length - 1];
+    trip.stopLogs = trip.stopLogs.slice(0, -1);
+    if (!this.saveState()) {
+      this.state.activeTrip.stopLogs = previous;
+      return;
+    }
+    this.renderActiveCustomStops();
+    this.showToast(`${removed.label || removed.name} removed from this trip.`, "info");
+  },
+
+  adjustActiveCustomPassengers(delta) {
+    const trip = this.state.activeTrip;
+    if (!trip || trip.tripType !== "custom") return;
+    const capacity = trip.vehicleCapacity || 0;
+    const current = trip.currentPassengerLoad ?? trip.passengerLoad ?? capacity;
+    const next = Math.min(capacity, Math.max(0, current + delta));
+    if (next === current) return;
+    trip.currentPassengerLoad = next;
+    if (!this.saveState()) {
+      this.state.activeTrip.currentPassengerLoad = current;
+      return;
+    }
+    this.renderActiveCustomStops();
+  },
+
+  renderActiveCustomStops() {
+    const panel = document.getElementById("activeCustomStopPanel");
+    const trip = this.state.activeTrip;
+    if (!panel) return;
+    const isCustom = trip?.tripType === "custom";
+    panel.hidden = !isCustom;
+    if (!isCustom) return;
+
+    const candidates = this.getTripRouteStations(trip);
+    const logs = trip.stopLogs || [];
+    const loggedNames = new Set(logs.map(item => item.name));
+    const lastLoggedIndex = logs.reduce((highest, item) => Math.max(highest, candidates.findIndex(stop => stop.name === item.name)), -1);
+    const remaining = candidates.slice(lastLoggedIndex + 1).filter(stop => !loggedNames.has(stop.name));
+    const buttonWrap = document.getElementById("activeCustomStopButtons");
+    const timeline = document.getElementById("activeCustomStopTimeline");
+    const count = document.getElementById("activeCustomStopCount");
+    const undo = document.getElementById("btnUndoCustomStop");
+    const passengerCount = trip.currentPassengerLoad ?? trip.passengerLoad ?? trip.vehicleCapacity;
+    const passengerCountEl = document.getElementById("activeCustomPassengerCount");
+    const passengerCapacityEl = document.getElementById("activeCustomPassengerCapacity");
+    const passengerMinus = document.getElementById("btnActivePassengerMinus");
+    const passengerPlus = document.getElementById("btnActivePassengerPlus");
+
+    if (count) count.textContent = `${logs.length} LOGGED`;
+    if (passengerCountEl) passengerCountEl.textContent = passengerCount;
+    if (passengerCapacityEl) passengerCapacityEl.textContent = `MAX ${trip.vehicleCapacity}`;
+    if (passengerMinus) passengerMinus.disabled = passengerCount <= 0;
+    if (passengerPlus) passengerPlus.disabled = passengerCount >= trip.vehicleCapacity;
+    if (buttonWrap) {
+      buttonWrap.innerHTML = remaining.length ? remaining.map((stop, index) => `
+        <button type="button" class="btn-log-custom-stop${index === 0 ? " next" : ""}" data-log-custom-stop="${stop.name}">
+          <small>${stop.code}</small><span>${index === 0 ? "LOG NEXT · " : ""}${stop.label}</span>
+        </button>`).join("") : '<span class="empty-sub">No later stops remain on this custom trip.</span>';
+      buttonWrap.querySelectorAll("[data-log-custom-stop]").forEach(button => {
+        button.addEventListener("click", () => this.logCustomStop(button.dataset.logCustomStop));
+      });
+    }
+    if (timeline) {
+      timeline.innerHTML = logs.map(item => `<span class="logged-stop-chip"><strong>${item.code || "STOP"}</strong>${item.label || item.name} · ${item.passengerLoad ?? "—"} onboard · ${this.formatTime(item.reachedAt)}</span>`).join("");
+    }
+    if (undo) undo.hidden = logs.length === 0;
   },
 
   // Route selector in Start Trip panel
@@ -349,30 +456,65 @@ const TripsManager = {
 
   setTripType(type) {
     this.tripType = type === "custom" ? "custom" : "full";
+    if (this.tripType === "custom" && this.customPassengerCount === null) {
+      this.customPassengerCount = this.getSelectedJeep().capacity;
+    }
     document.querySelectorAll("[data-trip-type]").forEach(button => {
       button.classList.toggle("active", button.dataset.tripType === this.tripType);
     });
     this.updateStopsFromRoute();
+    this.renderTripLoadSetup();
   },
 
-  setTripPassengerCount(count) {
-    this.tripPassengerCount = Math.min(5, Math.max(1, Number(count) || 1));
-    document.querySelectorAll("[data-trip-passengers]").forEach(button => {
-      const selected = Number(button.dataset.tripPassengers) === this.tripPassengerCount;
-      button.classList.toggle("active", selected);
-      button.setAttribute("aria-pressed", selected ? "true" : "false");
-      button.textContent = `${button.dataset.tripPassengers}${selected ? " ✓" : ""}`;
-    });
+  setSabitCount(count) {
+    this.sabitCount = Math.min(3, Math.max(0, Math.round(Number(count) || 0)));
+    this.renderTripLoadSetup();
   },
 
-  setEditPassengerCount(count) {
-    this.editPassengerCount = Math.min(5, Math.max(1, Number(count) || 1));
-    document.querySelectorAll("[data-edit-passengers]").forEach(button => {
-      const selected = Number(button.dataset.editPassengers) === this.editPassengerCount;
-      button.classList.toggle("active", selected);
-      button.setAttribute("aria-pressed", selected ? "true" : "false");
-      button.textContent = `${button.dataset.editPassengers}${selected ? " ✓" : ""}`;
-    });
+  updateSabitFromControls() {
+    const selected = Number(document.getElementById("tripSabitCount")?.value || 0);
+    this.sabitCount = Math.min(3, Math.max(0, Math.round(selected)));
+    this.renderTripLoadSetup();
+  },
+
+  setCustomPassengerCount(count) {
+    const capacity = this.getSelectedJeep().capacity;
+    this.customPassengerCount = Math.min(capacity, Math.max(0, Math.round(Number(count) || 0)));
+    this.renderTripLoadSetup();
+  },
+
+  adjustCustomPassengerCount(delta) {
+    const capacity = this.getSelectedJeep().capacity;
+    const current = this.customPassengerCount ?? capacity;
+    this.setCustomPassengerCount(current + delta);
+  },
+
+  renderTripLoadSetup() {
+    const fullCard = document.getElementById("fullRouteLoadCard");
+    const customCard = document.getElementById("customRouteLoadCard");
+    if (fullCard) fullCard.hidden = this.tripType !== "full";
+    if (customCard) customCard.hidden = this.tripType !== "custom";
+    const capacity = this.getSelectedJeep().capacity;
+    const total = capacity + this.sabitCount;
+    const totalEl = document.getElementById("fullRoutePassengerLoad");
+    const noteEl = document.getElementById("fullRouteCapacityNote");
+    if (totalEl) totalEl.textContent = `${total} PASSENGER${total === 1 ? "" : "S"}`;
+    if (noteEl) noteEl.textContent = this.sabitCount ? `Capacity ${capacity} + ${this.sabitCount} sabit` : `Jeep capacity ${capacity}`;
+    const sabitSelect = document.getElementById("tripSabitCount");
+    if (sabitSelect) sabitSelect.value = String(this.sabitCount);
+
+    const customCount = Math.min(capacity, Math.max(0, this.customPassengerCount ?? capacity));
+    this.customPassengerCount = customCount;
+    const customLoad = document.getElementById("customRoutePassengerLoad");
+    const customCountEl = document.getElementById("customPassengerCount");
+    const customNote = document.getElementById("customRouteCapacityNote");
+    if (customLoad) customLoad.textContent = `${customCount} PASSENGER${customCount === 1 ? "" : "S"}`;
+    if (customCountEl) customCountEl.textContent = customCount;
+    if (customNote) customNote.textContent = `Maximum capacity ${capacity}`;
+    const minus = document.getElementById("btnCustomPassengerMinus");
+    const plus = document.getElementById("btnCustomPassengerPlus");
+    if (minus) minus.disabled = customCount <= 0;
+    if (plus) plus.disabled = customCount >= capacity;
   },
 
   updateStaffForm() {
@@ -509,6 +651,7 @@ const TripsManager = {
     }
 
     const jeep = this.getSelectedJeep();
+    const isFullRoute = this.tripType === "full";
 
     const tripObj = {
       id: "trip_" + Date.now() + "_" + Math.random().toString(36).substring(2, 7),
@@ -521,11 +664,17 @@ const TripsManager = {
       destination,
       originStop,
       destinationStop,
+      tripType: this.tripType,
+      basePassengerLoad: isFullRoute ? jeep.capacity : null,
+      sabitCount: isFullRoute ? this.sabitCount : 0,
+      passengerLoad: isFullRoute ? jeep.capacity + this.sabitCount : (this.customPassengerCount ?? jeep.capacity),
+      currentPassengerLoad: isFullRoute ? jeep.capacity + this.sabitCount : (this.customPassengerCount ?? jeep.capacity),
+      endingPassengerLoad: null,
+      stopLogs: [],
       startingCoins,
       startingCash,
       startingExp,
       startingReputation,
-      passengerCount: this.tripPassengerCount,
       staff,
       startedAt: Date.now(),
       status: "active"
@@ -574,6 +723,10 @@ const TripsManager = {
     if (!modal) return;
 
     document.getElementById("endModalRouteTitle").textContent = `${trip.origin} ➔ ${trip.destination}`;
+    const operationSummary = trip.tripType === "full" && trip.passengerLoad !== null
+      ? ` · Load ${trip.passengerLoad}${trip.sabitCount ? ` incl. ${trip.sabitCount} sabit` : ""}`
+      : trip.tripType === "custom" ? ` · ${trip.currentPassengerLoad ?? trip.passengerLoad ?? 0} onboard · ${trip.stopLogs?.length || 0} drop-off${trip.stopLogs?.length === 1 ? "" : "s"} logged` : "";
+    document.getElementById("endModalTripTiming").textContent = `Started ${this.formatTime(trip.startedAt)} · Elapsed ${this.formatDuration(Date.now() - trip.startedAt)}${operationSummary}`;
     document.getElementById("endModalStartCoins").textContent = `${trip.startingCoins} Coins`;
     document.getElementById("endModalStartCash").textContent = `₱${trip.startingCash.toLocaleString()}`;
 
@@ -726,6 +879,17 @@ const TripsManager = {
 
     const endedAt = Date.now();
     const durationMs = Math.max(1000, endedAt - trip.startedAt);
+    const stopLogs = [...(trip.stopLogs || [])];
+    if (trip.tripType === "custom" && !stopLogs.some(item => item.name === trip.destinationStop)) {
+      const destination = this.getTripRouteStations(trip).find(item => item.name === trip.destinationStop);
+      stopLogs.push({
+        name: trip.destinationStop,
+        label: destination?.label || trip.destination,
+        code: destination?.code || "",
+        reachedAt: endedAt,
+        passengerLoad: trip.currentPassengerLoad
+      });
+    }
 
     const completedTrip = {
       id: trip.id,
@@ -738,6 +902,13 @@ const TripsManager = {
       destination: trip.destination,
       originStop: trip.originStop,
       destinationStop: trip.destinationStop,
+      tripType: trip.tripType,
+      basePassengerLoad: trip.basePassengerLoad,
+      sabitCount: trip.sabitCount,
+      passengerLoad: trip.passengerLoad,
+      currentPassengerLoad: trip.currentPassengerLoad,
+      endingPassengerLoad: trip.currentPassengerLoad,
+      stopLogs,
       startingCoins: trip.startingCoins,
       endingCoins,
       coinDelta: endingCoins - trip.startingCoins,
@@ -751,7 +922,6 @@ const TripsManager = {
       startingReputation: trip.startingReputation,
       endingReputation,
       reputationDelta: trip.startingReputation === null ? null : endingReputation - trip.startingReputation,
-      passengerCount: trip.passengerCount || 1,
       staff: staff.map(({ treatmentSelected, ...item }) => item),
       startedAt: trip.startedAt,
       endedAt,
@@ -811,7 +981,8 @@ const TripsManager = {
       const input = document.getElementById(id);
       if (input) input.value = "";
     });
-    this.setTripPassengerCount(1);
+    this.setSabitCount(0);
+    this.setCustomPassengerCount(this.getSelectedJeep().capacity);
     this.updateStaffForm();
   },
 
@@ -835,7 +1006,10 @@ const TripsManager = {
     coinBadge.textContent = `${coinSign}${trip.coinDelta} Coins`;
     coinBadge.className = `res-delta-badge ${trip.coinDelta >= 0 ? "positive" : "negative"}`;
 
-    document.getElementById("resModalJeepInfo").textContent = `${trip.vehicleName} • Capacity ${trip.vehicleCapacity}`;
+    const operationSummary = trip.tripType === "full" && trip.passengerLoad !== null
+      ? ` · Load ${trip.passengerLoad}${trip.sabitCount ? ` (${trip.sabitCount} sabit)` : ""}`
+      : trip.tripType === "custom" ? ` · ${trip.passengerLoad ?? 0} → ${trip.endingPassengerLoad ?? 0} passengers · ${trip.stopLogs?.length || 0} stop${trip.stopLogs?.length === 1 ? "" : "s"}` : "";
+    document.getElementById("resModalJeepInfo").textContent = `${trip.vehicleName} · Capacity ${trip.vehicleCapacity}${operationSummary}`;
 
     const staffRow = document.getElementById("resModalStaffRow");
     const staffText = document.getElementById("resModalStaff");
@@ -864,6 +1038,10 @@ const TripsManager = {
   },
 
   promptCancelTrip() {
+    const trip = this.state.activeTrip;
+    if (!trip) return;
+    const summary = document.getElementById("cancelTripSummary");
+    if (summary) summary.innerHTML = `<strong>${trip.origin} → ${trip.destination}</strong><span>Started ${this.formatTime(trip.startedAt)} · Elapsed ${this.formatDuration(Date.now() - trip.startedAt)}</span>`;
     const modal = document.getElementById("cancelTripConfirmModal");
     if (modal) modal.style.display = "flex";
   },
@@ -881,6 +1059,8 @@ const TripsManager = {
     const modal = document.getElementById("cancelTripConfirmModal");
     if (modal) modal.style.display = "none";
 
+    this.sabitCount = 0;
+    this.customPassengerCount = this.getSelectedJeep().capacity;
     this.renderAll();
     this.getTransitBoard()?.renderActiveDriveContext();
     this.showToast("Active trip cancelled. It was not added to your history.", "info");
@@ -911,8 +1091,6 @@ const TripsManager = {
     document.getElementById("editConductorDeducted").checked = conductor?.alreadyDeducted === true;
     document.getElementById("editBarkerPayment").value = barker?.payment ?? "";
     document.getElementById("editBarkerDeducted").checked = barker?.alreadyDeducted === true;
-    this.setEditPassengerCount(trip.passengerCount || 1);
-
     const jeepSelect = document.getElementById("editJeepSelect");
     if (jeepSelect) {
       jeepSelect.innerHTML = "";
@@ -979,7 +1157,6 @@ const TripsManager = {
     trip.startingReputation = startReputation;
     trip.endingReputation = endReputation;
     trip.reputationDelta = startReputation === null ? null : endReputation - startReputation;
-    trip.passengerCount = this.editPassengerCount;
     const existingConductor = trip.staff?.find(item => item.type === "conductor") || {};
     const existingBarker = trip.staff?.find(item => item.type === "barker") || {};
     const conductorPayment = this.readOptionalNumber(document.getElementById("editConductorPayment"));
@@ -990,6 +1167,20 @@ const TripsManager = {
     trip.vehicleId = jeep.id;
     trip.vehicleName = jeep.name;
     trip.vehicleCapacity = jeep.capacity;
+    if (trip.tripType === "full") {
+      trip.basePassengerLoad = jeep.capacity;
+      trip.passengerLoad = jeep.capacity + (trip.sabitCount || 0);
+      trip.currentPassengerLoad = trip.passengerLoad;
+      trip.endingPassengerLoad = trip.passengerLoad;
+    } else if (trip.tripType === "custom") {
+      trip.passengerLoad = Math.min(jeep.capacity, trip.passengerLoad ?? jeep.capacity);
+      trip.currentPassengerLoad = Math.min(jeep.capacity, trip.currentPassengerLoad ?? trip.endingPassengerLoad ?? trip.passengerLoad);
+      trip.endingPassengerLoad = trip.currentPassengerLoad;
+      trip.stopLogs = (trip.stopLogs || []).map(stop => ({
+        ...stop,
+        passengerLoad: stop.passengerLoad === null || stop.passengerLoad === undefined ? null : Math.min(jeep.capacity, stop.passengerLoad)
+      }));
+    }
 
     Object.assign(trip, window.TripsStorage.normalizeTrip(trip));
     if (this.state.trips[0]?.id === trip.id && this.state.playerStats.source === "trip") {
@@ -1019,6 +1210,9 @@ const TripsManager = {
     const modal = document.getElementById("deleteTripConfirmModal");
     if (!modal) return;
     modal.dataset.tripId = tripId;
+    const trip = this.state.trips.find(item => item.id === tripId);
+    const summary = document.getElementById("deleteTripSummary");
+    if (summary && trip) summary.innerHTML = `<strong>${trip.origin} → ${trip.destination}</strong><span>${this.formatTime(trip.startedAt)} · ${this.formatDuration(trip.durationMs)}</span>`;
     modal.style.display = "flex";
   },
 
@@ -1044,12 +1238,15 @@ const TripsManager = {
 
   reconcilePlayerStatsAfterHistoryChange() {
     if (this.state.playerStats?.source !== "trip") return;
-    const latest = [...this.state.trips].sort((a, b) => b.endedAt - a.endedAt)[0];
+    const sorted = [...this.state.trips].sort((a, b) => b.endedAt - a.endedAt);
+    const latest = sorted[0];
+    const latestExp = sorted.find(trip => trip.endingExp !== null && trip.endingExp !== undefined);
+    const latestReputation = sorted.find(trip => trip.endingReputation !== null && trip.endingReputation !== undefined);
     this.state.playerStats = latest ? {
       cash: latest.endingCash,
       coins: latest.endingCoins,
-      exp: latest.endingExp,
-      reputation: latest.endingReputation,
+      exp: latestExp?.endingExp ?? null,
+      reputation: latestReputation?.endingReputation ?? null,
       updatedAt: latest.endedAt,
       source: "trip"
     } : { cash: null, coins: null, exp: null, reputation: null, updatedAt: null, source: null };
@@ -1062,6 +1259,7 @@ const TripsManager = {
     const exportObj = window.TripsStorage.createBackup(this.state, {
       fareGuide: tb ? { lineKey: tb.activeLineKey, isReverse: tb.isReverse, fareMode: tb.fareMode, passengerCount: tb.passengerCount } : {}
     });
+    exportObj.selectedVehicle = this.getSelectedJeep();
 
     const dateStr = new Date().toISOString().split("T")[0];
     const filename = `${filenamePrefix}-${dateStr}.json`;
@@ -1150,6 +1348,7 @@ const TripsManager = {
     if (mode === "replace") this.exportTripData("pamasahe-safety-backup");
     const restored = window.TripsStorage.restore(this.state, this.pendingImport.state, mode);
     this.state = { ...this.state, ...restored };
+    if (!this.JEEPS.some(jeep => jeep.id === this.state.selectedVehicleId)) this.state.selectedVehicleId = this.JEEPS[0].id;
     if (!this.saveState()) {
       this.state = previousState;
       return;
@@ -1166,6 +1365,8 @@ const TripsManager = {
       tb.saveState();
     }
     this.closeExportImportModal();
+    if (this.activeTimerInterval) clearInterval(this.activeTimerInterval);
+    if (this.state.activeTrip) this.startActiveTimer();
     this.renderAll();
     this.showToast("Backup restored.", "success");
   },
@@ -1199,6 +1400,7 @@ const TripsManager = {
         this.state.activeTrip = previousActive;
         this.state.playerStats = previousPlayerStats;
         this.state.currentWallet = previousWallet;
+        if (previousActive) this.startActiveTimer();
         return;
       }
       this.dataLoadIssue = null;
@@ -1281,6 +1483,7 @@ const TripsManager = {
     let expRecords = 0;
     let reputationRecords = 0;
     let totalDurationMs = 0;
+    const customStopCounts = new Map();
 
     trips.forEach(t => {
       totalCash += (t.walletChange ?? t.cashDelta ?? 0);
@@ -1294,6 +1497,13 @@ const TripsManager = {
       if (t.expDelta !== null && t.expDelta !== undefined) { expChange += t.expDelta; expRecords += 1; }
       if (t.reputationDelta !== null && t.reputationDelta !== undefined) { reputationChange += t.reputationDelta; reputationRecords += 1; }
       totalDurationMs += (t.durationMs || 0);
+      if (t.tripType === "custom") {
+        (t.stopLogs || []).forEach(stop => {
+          const current = customStopCounts.get(stop.name) || { name: stop.label || stop.name, count: 0 };
+          current.count += 1;
+          customStopCounts.set(stop.name, current);
+        });
+      }
     });
 
     const avgCash = totalTrips > 0 ? Math.round(totalCash / totalTrips) : 0;
@@ -1302,6 +1512,7 @@ const TripsManager = {
     // Cash per hour = (totalCash / totalDrivingHours)
     const totalDrivingHours = totalDurationMs / (3600 * 1000);
     const cashPerHour = totalDrivingHours > 0.05 ? Math.round(totalCash / totalDrivingHours) : (totalTrips > 0 ? avgCash * 4 : 0);
+    const topCustomStop = [...customStopCounts.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))[0] || null;
 
     return {
       totalTrips,
@@ -1316,7 +1527,8 @@ const TripsManager = {
       totalDurationMs,
       avgCash,
       avgDurationMs,
-      cashPerHour
+      cashPerHour,
+      topCustomStop
     };
   },
 
@@ -1481,13 +1693,21 @@ const TripsManager = {
         document.getElementById("activeTripOrigin").textContent = trip.origin;
         document.getElementById("activeTripDest").textContent = trip.destination;
         document.getElementById("activeTripStartTime").textContent = this.formatTime(trip.startedAt);
-        document.getElementById("activeTripJeepDesc").textContent = `${trip.vehicleName} • Capacity ${trip.vehicleCapacity}`;
+        const loadSummary = trip.tripType === "full" && trip.passengerLoad !== null
+          ? ` · P2P load ${trip.passengerLoad}${trip.sabitCount ? ` incl. ${trip.sabitCount} sabit` : ""}`
+          : trip.tripType === "custom" && trip.currentPassengerLoad !== null
+            ? ` · ${trip.currentPassengerLoad}/${trip.vehicleCapacity} onboard`
+            : "";
+        document.getElementById("activeTripJeepDesc").textContent = `${trip.vehicleName} · Capacity ${trip.vehicleCapacity}${loadSummary}`;
         document.getElementById("activeTripStartWallet").textContent = `${trip.startingCoins} Coins • ₱${trip.startingCash.toLocaleString()} Cash`;
         const help = (trip.staff || []).map(item => item.type).join(" + ") || "No hired help";
-        document.getElementById("activeTripPassengerStaff").textContent = `${trip.passengerCount || 1} passenger${trip.passengerCount === 1 ? "" : "s"} · ${help}`;
+        document.getElementById("activeTripStaff").textContent = help;
+        this.renderActiveCustomStops();
       }
     } else {
       if (activePanel) activePanel.style.display = "none";
+      const stopPanel = document.getElementById("activeCustomStopPanel");
+      if (stopPanel) stopPanel.hidden = true;
       if (setupPanel) {
         setupPanel.style.display = "block";
 
@@ -1550,6 +1770,10 @@ const TripsManager = {
     const elExp = document.getElementById("metricExpChange");
     const elReputation = document.getElementById("metricReputationChange");
     const elTime = document.getElementById("metricDrivingTime");
+    const elAvgTime = document.getElementById("metricAvgDrivingTime");
+    const elAvgTimeSub = document.getElementById("metricAvgDrivingTimeSub");
+    const elTopStop = document.getElementById("metricTopCustomStop");
+    const elTopStopSub = document.getElementById("metricTopCustomStopSub");
     const elAvgCash = document.getElementById("metricAvgCash");
     const elRate = document.getElementById("metricCashRate");
 
@@ -1579,6 +1803,10 @@ const TripsManager = {
     if (elTime) {
       elTime.textContent = this.formatDuration(stats.totalDurationMs);
     }
+    if (elAvgTime) elAvgTime.textContent = this.formatDuration(stats.avgDurationMs);
+    if (elAvgTimeSub) elAvgTimeSub.textContent = stats.totalTrips ? `BASED ON ${stats.totalTrips} COMPLETED TRIP${stats.totalTrips === 1 ? "" : "S"}` : "NO COMPLETED TRIPS YET";
+    if (elTopStop) elTopStop.textContent = stats.topCustomStop?.name || "—";
+    if (elTopStopSub) elTopStopSub.textContent = stats.topCustomStop ? `${stats.topCustomStop.count} CUSTOM DROP-OFF${stats.topCustomStop.count === 1 ? "" : "S"}` : "CUSTOM TRIPS ONLY";
 
     if (elAvgCash) {
       elAvgCash.textContent = `₱${stats.avgCash.toLocaleString()}`;
@@ -1625,6 +1853,11 @@ const TripsManager = {
         trip.expDelta === null ? "" : `<span>EXP ${this.formatSignedNumber(trip.expDelta)}</span>`,
         trip.reputationDelta === null ? "" : `<span>REP ${this.formatSignedNumber(trip.reputationDelta)}</span>`
       ].join("");
+      const operationInfo = trip.tripType === "full" && trip.passengerLoad !== null
+        ? `FULL ROUTE · ${trip.passengerLoad} passenger${trip.passengerLoad === 1 ? "" : "s"}${trip.sabitCount ? ` · ${trip.sabitCount} sabit` : ""}`
+        : trip.tripType === "custom"
+          ? `CUSTOM · ${trip.passengerLoad ?? "—"} start → ${trip.endingPassengerLoad ?? "—"} end${trip.stopLogs?.length ? ` · ${trip.stopLogs.map(stop => stop.label || stop.name).join(" → ")}` : ""}`
+          : "";
 
       const row = document.createElement("div");
       row.className = `trip-history-card${index === 0 ? " ticket-highlight" : ""}`;
@@ -1642,7 +1875,7 @@ const TripsManager = {
             <strong>${trip.destination}</strong>
           </div>
           <div class="trip-vehicle-sub">${trip.vehicleName} • Cap ${trip.vehicleCapacity}</div>
-          <div class="trip-passenger-sub">${trip.passengerCount || 1} passenger${trip.passengerCount === 1 ? "" : "s"}</div>
+          ${operationInfo ? `<div class="trip-operation-sub">${operationInfo}</div>` : ""}
         </div>
 
         <div class="trip-card-earnings-col">
@@ -1712,13 +1945,13 @@ const TripsManager = {
     document.querySelectorAll("[data-trip-type]").forEach(button => {
       button.addEventListener("click", () => this.setTripType(button.dataset.tripType));
     });
-    document.querySelectorAll("[data-trip-passengers]").forEach(button => {
-      button.addEventListener("click", () => this.setTripPassengerCount(button.dataset.tripPassengers));
-    });
-    document.querySelectorAll("[data-edit-passengers]").forEach(button => {
-      button.addEventListener("click", () => this.setEditPassengerCount(button.dataset.editPassengers));
-    });
-    this.setTripPassengerCount(1);
+    document.getElementById("tripSabitCount")?.addEventListener("input", () => this.updateSabitFromControls());
+    document.getElementById("tripSabitCount")?.addEventListener("change", () => this.updateSabitFromControls());
+    document.getElementById("btnCustomPassengerMinus")?.addEventListener("click", () => this.adjustCustomPassengerCount(-1));
+    document.getElementById("btnCustomPassengerPlus")?.addEventListener("click", () => this.adjustCustomPassengerCount(1));
+    document.getElementById("btnActivePassengerMinus")?.addEventListener("click", () => this.adjustActiveCustomPassengers(-1));
+    document.getElementById("btnActivePassengerPlus")?.addEventListener("click", () => this.adjustActiveCustomPassengers(1));
+    document.getElementById("btnUndoCustomStop")?.addEventListener("click", () => this.undoLastCustomStop());
     ["tripHasConductor", "tripHasBarker", "tripConductorPayment", "tripBarkerPayment"].forEach(id => {
       document.getElementById(id)?.addEventListener("input", () => this.updateStaffForm());
       document.getElementById(id)?.addEventListener("change", () => this.updateStaffForm());
@@ -1756,6 +1989,10 @@ const TripsManager = {
       this.confirmEndTrip();
     });
     document.getElementById("btnCloseEndTripModal")?.addEventListener("click", () => {
+      const modal = document.getElementById("endTripModal");
+      if (modal) modal.style.display = "none";
+    });
+    document.getElementById("btnGoBackEndTrip")?.addEventListener("click", () => {
       const modal = document.getElementById("endTripModal");
       if (modal) modal.style.display = "none";
     });

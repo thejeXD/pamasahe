@@ -4,9 +4,9 @@
  */
 const TripsStorage = {
   APP_ID: "pamasahe",
-  SCHEMA_VERSION: 3,
-  STORAGE_KEY: "pamasahe_trips_data_v3",
-  LEGACY_KEYS: ["pamasahe_trips_data_v2", "pamasahe_trips_data_v1"],
+  SCHEMA_VERSION: 5,
+  STORAGE_KEY: "pamasahe_trips_data_v5",
+  LEGACY_KEYS: ["pamasahe_trips_data_v4", "pamasahe_trips_data_v3", "pamasahe_trips_data_v2", "pamasahe_trips_data_v1"],
   lastCorruptRaw: null,
 
   createDefaultState() {
@@ -51,6 +51,25 @@ const TripsStorage = {
       }));
   },
 
+  normalizeStopLogs(stopLogs) {
+    if (!Array.isArray(stopLogs)) return [];
+    const seen = new Set();
+    return stopLogs
+      .filter(item => item && typeof item.name === "string" && item.name.trim())
+      .map(item => ({
+        name: item.name.trim().slice(0, 100),
+        label: typeof item.label === "string" && item.label.trim() ? item.label.trim().slice(0, 100) : item.name.trim().slice(0, 100),
+        code: typeof item.code === "string" ? item.code.trim().slice(0, 8) : "",
+        reachedAt: Number(item.reachedAt),
+        passengerLoad: this.optionalNumber(item.passengerLoad)
+      }))
+      .filter(item => {
+        if (!Number.isFinite(item.reachedAt) || seen.has(item.name)) return false;
+        seen.add(item.name);
+        return true;
+      });
+  },
+
   normalizeTrip(record, index = 0) {
     if (!record || typeof record !== "object") return null;
     const startedAt = Number(record.startedAt);
@@ -74,6 +93,24 @@ const TripsStorage = {
     const endExp = this.optionalNumber(record.endingExp ?? record.expEnd);
     const startReputation = this.optionalNumber(record.startingReputation ?? record.reputationStart);
     const endReputation = this.optionalNumber(record.endingReputation ?? record.reputationEnd);
+    const tripType = ["full", "custom"].includes(record.tripType) ? record.tripType : null;
+    const vehicleCapacity = this.optionalNumber(record.vehicleCapacity);
+    const sabitCount = tripType === "full" ? Math.min(3, Math.max(0, Math.round(Number(record.sabitCount) || 0))) : 0;
+    const basePassengerLoad = tripType === "full" ? this.requiredNumber(record.basePassengerLoad ?? record.vehicleCapacity) : null;
+    const customStartLoad = this.optionalNumber(record.passengerLoad);
+    const passengerLoad = tripType === "full"
+      ? (basePassengerLoad === null ? null : basePassengerLoad + sabitCount)
+      : tripType === "custom" && customStartLoad !== null
+        ? (vehicleCapacity === null ? customStartLoad : Math.min(vehicleCapacity, customStartLoad))
+        : null;
+    const customCurrentLoad = this.optionalNumber(record.currentPassengerLoad ?? record.endingPassengerLoad ?? passengerLoad);
+    const currentPassengerLoad = tripType === "full"
+      ? passengerLoad
+      : tripType === "custom" && customCurrentLoad !== null
+        ? (vehicleCapacity === null ? customCurrentLoad : Math.min(vehicleCapacity, customCurrentLoad))
+        : null;
+    const endingPassengerLoad = record.status === "active" ? null : currentPassengerLoad;
+    const stopLogs = tripType === "custom" ? this.normalizeStopLogs(record.stopLogs) : [];
 
     return {
       ...record,
@@ -95,7 +132,13 @@ const TripsStorage = {
       startingReputation: startReputation,
       endingReputation: startReputation === null ? null : endReputation,
       reputationDelta: startReputation === null || endReputation === null ? null : endReputation - startReputation,
-      passengerCount: Math.min(5, Math.max(1, Number(record.passengerCount) || 1)),
+      tripType,
+      basePassengerLoad,
+      sabitCount,
+      passengerLoad,
+      currentPassengerLoad,
+      endingPassengerLoad,
+      stopLogs,
       staff,
       staffExpenses,
       unreflectedExpenses,
@@ -105,6 +148,7 @@ const TripsStorage = {
 
   migrateV1ToV2(data) {
     const wallet = data.currentWallet || {};
+    const latestTrip = Array.isArray(data.trips) ? [...data.trips].sort((a, b) => Number(b.endedAt || b.startedAt || 0) - Number(a.endedAt || a.startedAt || 0))[0] : null;
     return {
       ...data,
       version: 2,
@@ -113,7 +157,7 @@ const TripsStorage = {
         coins: this.optionalNumber(wallet.coins),
         exp: null,
         reputation: null,
-        updatedAt: null,
+        updatedAt: latestTrip ? Number(latestTrip.endedAt || latestTrip.startedAt) : null,
         source: data.trips?.length ? "trip" : null
       },
       trips: Array.isArray(data.trips) ? data.trips.map(trip => ({
@@ -134,9 +178,40 @@ const TripsStorage = {
       version: 3,
       trips: Array.isArray(data.trips) ? data.trips.map(trip => ({
         ...trip,
-        passengerCount: trip.passengerCount || 1,
         staff: Array.isArray(trip.staff) ? trip.staff : []
       })) : []
+    };
+  },
+
+  migrateV3ToV4(data) {
+    const addTripFields = trip => ({
+      ...trip,
+      tripType: ["full", "custom"].includes(trip?.tripType) ? trip.tripType : null,
+      basePassengerLoad: trip?.basePassengerLoad ?? null,
+      sabitCount: trip?.sabitCount ?? 0,
+      passengerLoad: trip?.passengerLoad ?? null,
+      stopLogs: Array.isArray(trip?.stopLogs) ? trip.stopLogs : []
+    });
+    return {
+      ...data,
+      version: 4,
+      activeTrip: data.activeTrip ? addTripFields(data.activeTrip) : null,
+      trips: Array.isArray(data.trips) ? data.trips.map(addTripFields) : []
+    };
+  },
+
+  migrateV4ToV5(data) {
+    const addPassengerFields = trip => ({
+      ...trip,
+      currentPassengerLoad: trip?.tripType === "full" ? (trip.passengerLoad ?? null) : (trip?.currentPassengerLoad ?? null),
+      endingPassengerLoad: trip?.status === "active" ? null : trip?.tripType === "full" ? (trip.passengerLoad ?? null) : (trip?.endingPassengerLoad ?? null),
+      stopLogs: Array.isArray(trip?.stopLogs) ? trip.stopLogs.map(stop => ({ ...stop, passengerLoad: stop?.passengerLoad ?? null })) : []
+    });
+    return {
+      ...data,
+      version: 5,
+      activeTrip: data.activeTrip ? addPassengerFields(data.activeTrip) : null,
+      trips: Array.isArray(data.trips) ? data.trips.map(addPassengerFields) : []
     };
   },
 
@@ -146,6 +221,8 @@ const TripsStorage = {
     if (version > this.SCHEMA_VERSION) throw new Error(`Backup version v${version} is newer than this app supports.`);
     if (version < 2) data = this.migrateV1ToV2(data);
     if (version < 3) data = this.migrateV2ToV3(data);
+    if (version < 4) data = this.migrateV3ToV4(data);
+    if (version < 5) data = this.migrateV4ToV5(data);
     data.version = this.SCHEMA_VERSION;
     return data;
   },
