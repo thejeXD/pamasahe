@@ -1,92 +1,53 @@
-# Pamasahe • Diesel N Steel Fare Companion
+# PAMASAHE V2 • Diesel N Steel Transit Companion
 
-A fast, offline-capable PWA fare companion with a light Philippine transit-information design and a restrained “Modern Kalsada” identity. Pamasahe is the product identity; Wolf and the GREY community are credited as its creators.
+A **local-first**, offline-capable PWA fare companion, driver dashboard, trip logbook, and desktop analytics suite for **Diesel N Steel** on Roblox — crafted with a **Tatak Pinoy × Filipino Jeepney Culture × Modern Street** visual identity.
 
----
-
-## Features
-
-- **👀 All Fares Cheat Sheet**: Shows many boarding-to-drop-off fares simultaneously for zero-click conductor reference.
-- **📍 From a Stop**: Select the current boarding stop and immediately see every valid downstream fare.
-- **⚡ Quick Lookup**: Route-aware boarding/drop-off dropdowns with instant regular, discounted, and direct 1–5 passenger totals.
-- **👥 Direct Passenger Selection**: One-tap 1–5 controls in Fare Guide for instant passenger totals.
-- **🛣️ Trip Operations**: Jeep-capacity P2P loads with optional 0–3 sabit, plus adjustable onboard counts and one-tap drop-off logging for custom trips.
-- **⏱️ Driver Insights**: Filter-aware average drive time and most frequently logged custom stop.
-- **⇅ Direction-Aware Stops**: Only destinations ahead in the selected route direction are offered.
-- **📊 Interactive Fare Matrix**: Selecting a valid cell updates the shared stops and exposes a contextual quick-fare result.
-- **🚌 Reliable Trip Logbook**: Full/custom routes, required wallet baselines, optional EXP/Reputation, hired staff, observed changes, and adjusted net.
-- **💾 Versioned Local Backups**: Schema migrations, restore preview, duplicate-safe merge, guarded replace, and corruption recovery without cloud synchronization.
-- **📱 Mobile-First Companion Panel**: Designed for 360px–430px widths and split-screen gameplay use.
-- **📴 100% Offline PWA**: Installable to home screen with offline caching via Service Worker.
+Built by **[Wvlf](https://www.wolfbuilds.xyz/)** • Community utility with the **GREY** community.
 
 ---
 
-## Authoritative Routes Encoded (Current as of Sept 28)
+## Architecture & Stack
 
-1. **Bulakan → Malolos**
-2. **Malolos → Bulakan**
-3. **Bulakan → Balagtas**
-4. **Balagtas → Bulakan**
-5. **Bulakan → Guiguinto**
-6. **Guiguinto → Bulakan**
+- **Frontend:** React 19, Vite, TypeScript (strict), Tailwind CSS v4, shadcn/ui (Radix primitives), Lucide Icons
+- **State & Validation:** Zustand + Zod runtime schemas
+- **Local-First Persistence:**
+  - **IndexedDB (Dexie.js):** Trips, active biyahe, player stats & progression snapshots, customizable Fare Matrix config, and automatic pre-destructive safety snapshots
+  - **localStorage:** Lightweight UI preferences, last boarding/corridor selection, custom desktop keyboard shortcuts, legal acknowledgements, and migration markers
+- **Analytics (Desktop / Laptop Only):** Recharts visualizations computed strictly from stored local trip records
+- **Offline PWA:** `vite-plugin-pwa` (Workbox) + self-hosted fonts (`@fontsource`) — zero cloud database, zero auth, zero external runtime APIs
 
 ---
 
-## Styling architecture
+## Key Features
 
-- Tailwind CSS 4.3.3 with CSS-first theme tokens in `src/input.css`
-- Generated production stylesheet in `css/styles.css`
-- Centralized product, status, discount, and route colors
-- Mobile companion mode below 640px, tablet layout from 640px, and wide desktop layout up to 1800px
-- Small custom CSS primitives remain for the transit line, sticky fare matrix, print rules, and status animations
+- **Fare Guide:** Jeepney windshield route placards (`ML`, `BL`, `GL`), `Balik Biyahe` reversal, interactive horizontal corridor diagram, `Quick Lookup`, `From a Stop`, `All Fares` cheat sheet, `1–5` passenger multiplier, and interactive `Point-to-Point Matrix`.
+- **My Trips & Driver Dashboard:** 7 Diesel N Steel jeepney presets, Full Route (`+0–3` sabit) and Custom Stops live drop-off & onboard passenger logger, hired Conductor/Barker payment tracking without double deduction, perforated ticket receipt, wired corridor/vehicle filters, and trip detail drill-down.
+- **Centralized Settings:**
+  1. **General** (active jeep, default landing view & fare defaults)
+  2. **Keyboard Shortcuts** *(desktop/laptop capability-aware, conflict detection, input & browser-native guards)*
+  3. **Fare Matrix** *(edit/add/remove regular & discounted fares, live validation, diff preview, restore official defaults)*
+  4. **Data & Storage** *(all destructive controls, v1–v6 JSON export/import, ID & semantic duplicate detection, automatic safety snapshots, corrupt payload salvage)*
+  5. **Preferences**
+  6. **About**
+- **Desktop Analytics:** Real earnings & adjusted net trends, trip frequency & duration, Conductor vs Barker expense splits, route & jeepney performance, custom stop activity, tracked-only EXP & Reputation progression, custom date ranges, period comparisons, and click-to-drill-down trip inspection.
 
-Install and build after changing styles:
+---
+
+## Local Development & Verification
 
 ```bash
 npm install
-npm run build
+npm run dev        # Start Vite dev server
+npm run typecheck  # Strict TypeScript check
+npm run test       # Run Vitest unit & IndexedDB migration suite
+npm run build      # Typecheck + production Vite static bundle -> dist/
 ```
-
-For continuous CSS compilation while editing:
-
-```bash
-npm run dev:css
-```
-
-## How to Run Locally
-
-The built app remains framework-free and can be served by any static server. Node is only needed when rebuilding Tailwind CSS or running validation.
-
-### Option 1: Python HTTP Server (Built-in)
-```bash
-python -m http.server 8080
-```
-Then open `http://localhost:8080` in your browser.
-
-### Option 2: Node.js (npx serve)
-```bash
-npx serve .
-```
-
-### Option 3: Direct File Opening
-Double-click `index.html` to open it in Chrome, Edge, Safari, or Firefox.
 
 ---
 
-## How to Deploy to Netlify
+## Netlify Deployment
 
-### Option 1: Netlify Drag & Drop (Fastest, No Terminal Required)
-1. Go to [https://app.netlify.com/drop](https://app.netlify.com/drop)
-2. Drag and drop the `pamasahe` folder onto the page.
-3. Your site is live instantly with an SSL certificate and PWA support!
-
-### Option 2: Netlify CLI
-```bash
-npm install -g netlify-cli
-netlify deploy --prod --dir=.
-```
-
-### Option 3: Git Repository
-Push this folder to a GitHub repository, connect the repository in Netlify, and set:
-- **Build command**: `npm run build`
-- **Publish directory**: `.`
+Configured via `netlify.toml`:
+- **Build command:** `npm run build`
+- **Publish directory:** `dist`
+- **SPA Redirect:** `/* -> /index.html` (`200`) with full backwards-compatible handling for legacy `#trips` / `#about` hashes.

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="192" height="192" role="img" aria-labelledby="pamasaheIcon192Title">
+  <title id="pamasaheIcon192Title">PAMASAHE App Icon</title>
+  <rect x="10" y="10" width="492" height="492" rx="92" fill="#16181D" stroke="#D7CEB9" stroke-width="12"/>
+  <path d="M84 56 H428 L448 76 V112 H64 V76 Z" fill="#F5B700"/>
+  <circle cx="96" cy="84" r="9" fill="#16181D"/>
+  <circle cx="416" cy="84" r="9" fill="#16181D"/>
+  <rect x="176" y="76" width="160" height="16" rx="4" fill="#16181D"/>
+  <rect x="64" y="128" width="384" height="240" rx="22" fill="#115E3B" stroke="#FBF6E9" stroke-width="6"/>
+  <g transform="translate(198, 166) scale(3.9)">
+    <path fill-rule="evenodd" d="M0 0 H27 L32 5 V23 L27 28 H9 V48 H0 Z M9 9 V19 H23 V9 Z" fill="#0B3B24"/>
+  </g>
+  <g transform="translate(190, 158) scale(3.9)">
+    <path fill-rule="evenodd" d="M0 0 H27 L32 5 V23 L27 28 H9 V48 H0 Z M9 9 V19 H23 V9 Z" fill="#FBF6E9"/>
+  </g>
+  <circle cx="106" cy="414" r="28" fill="#FBF6E9" stroke="#C3CBD5" stroke-width="5"/>
+  <circle cx="106" cy="414" r="14" fill="#F5B700"/>
+  <circle cx="406" cy="414" r="28" fill="#FBF6E9" stroke="#C3CBD5" stroke-width="5"/>
+  <circle cx="406" cy="414" r="14" fill="#F5B700"/>
+  <rect x="164" y="392" width="184" height="10" rx="5" fill="#E4E9EF"/>
+  <rect x="164" y="409" width="184" height="10" rx="5" fill="#C3CBD5"/>
+  <rect x="164" y="426" width="184" height="10" rx="5" fill="#E4E9EF"/>
+  <rect x="92" y="454" width="328" height="18" rx="9" fill="#C8232C"/>
+</svg>

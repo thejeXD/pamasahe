@@ -1,0 +1,31 @@
+{
+  "name": "PAMASAHE — Your Digital Jeepney Companion",
+  "short_name": "PAMASAHE",
+  "description": "Sa Biyahe, May Pamasahe. Local-first fare guide, driver logbook, and analytics companion for Diesel N Steel on Roblox.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FBF6E9",
+  "theme_color": "#16181D",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/brand/pamasahe-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

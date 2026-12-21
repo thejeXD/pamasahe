@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" width="640" height="320" fill="none">
+  <g stroke="#115E3B" stroke-opacity="0.045" stroke-width="2" stroke-linecap="square">
+    <!-- Dashed Kalsada Lanes -->
+    <path d="M24 64 H134 M160 64 H240 M360 256 H468 M494 256 H596" stroke-dasharray="20 14"/>
+    <!-- Destination Placard Outline -->
+    <path d="M412 36 H574 L594 56 L574 76 H412 V36 Z"/>
+    <path d="M548 48 L560 56 L548 64"/>
+    <!-- Geometric Jeepney Front Silhouette -->
+    <path d="M72 204 H196 L212 224 V262 H56 V224 L72 204 Z"/>
+    <path d="M92 204 V186 H176 V204"/>
+    <path d="M104 236 H164 M100 248 H168"/>
+    <circle cx="80" cy="242" r="9"/>
+    <circle cx="188" cy="242" r="9"/>
+    <!-- Directional Route Node -->
+    <path d="M284 156 H380"/>
+    <circle cx="284" cy="156" r="6"/>
+    <circle cx="332" cy="156" r="4"/>
+    <circle cx="380" cy="156" r="6"/>
+  </g>
+  <!-- Subtle Livery Corner Chevrons -->
+  <g fill="#F5B700" fill-opacity="0.065">
+    <polygon points="310,64 328,64 320,76 302,76"/>
+    <polygon points="334,64 352,64 344,76 326,76"/>
+  </g>
+</svg>

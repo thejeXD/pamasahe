@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 286 56" width="286" height="56" fill="none" role="img" aria-labelledby="pamasaheCompactTitle">
+  <title id="pamasaheCompactTitle">PAMASAHE Compact Logo</title>
+  <!-- Compact Emblem -->
+  <g transform="translate(2, 4)">
+    <rect x="0" y="0" width="48" height="48" rx="10" fill="#16181D"/>
+    <rect x="5" y="5" width="38" height="7" rx="2" fill="#F5B700"/>
+    <rect x="5" y="14" width="38" height="23" rx="3" fill="#115E3B"/>
+    <g transform="translate(18, 17) scale(0.36)">
+      <path fill-rule="evenodd" d="M0 0 H27 L32 5 V23 L27 28 H9 V48 H0 Z M9 9 V19 H23 V9 Z" fill="#FBF6E9"/>
+    </g>
+    <rect x="11" y="40" width="26" height="3.5" rx="1.75" fill="#C8232C"/>
+  </g>
+
+  <!-- Compact Wordmark -->
+  <g transform="translate(62, 11) scale(0.71)" fill="#16181D">
+    <path fill-rule="evenodd" d="M0 0 H27 L32 5 V23 L27 28 H9 V48 H0 Z M9 9 V19 H23 V9 Z"/>
+    <path fill-rule="evenodd" transform="translate(38, 0)" d="M6 0 H28 L34 6 V48 H25 V32 H9 V48 H0 V6 Z M9 9 V23 H25 V9 Z"/>
+    <path transform="translate(78, 0)" d="M0 0 H10 L20 20 L30 0 H40 V48 H31 V17 L23 33 H17 L9 17 V48 H0 Z"/>
+    <path fill-rule="evenodd" transform="translate(124, 0)" d="M6 0 H28 L34 6 V48 H25 V32 H9 V48 H0 V6 Z M9 9 V23 H25 V9 Z"/>
+    <path transform="translate(164, 0)" d="M5 0 H27 L32 5 V13 H23 V9 H9 V19 H27 L32 24 V43 L27 48 H5 L0 43 V35 H9 V39 H23 V28 H5 L0 23 V5 Z"/>
+    <path fill-rule="evenodd" transform="translate(202, 0)" d="M6 0 H28 L34 6 V48 H25 V32 H9 V48 H0 V6 Z M9 9 V23 H25 V9 Z"/>
+    <path transform="translate(242, 0)" d="M0 0 H9 V19 H23 V0 H32 V48 H23 V28 H9 V48 H0 Z"/>
+    <path transform="translate(280, 0)" d="M0 0 H30 V9 H9 V19 H26 V28 H9 V39 H30 V48 H0 Z"/>
+  </g>
+</svg>
