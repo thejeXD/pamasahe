@@ -635,6 +635,130 @@ export function HomePage() {
           </div>
         </SignboardCard>
       </section>
+
+      {/* 5. CRAWLABLE ROUTE MATRIX & FAQ REFERENCE (Collapsible) */}
+      <section aria-label="Diesel N Steel Fare Guide and Frequently Asked Questions">
+        <SignboardCard className="p-0">
+          <details className="group">
+            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-5 py-3.5 text-brand sm:px-6 [&::-webkit-details-marker]:hidden">
+              <span className="flex flex-col">
+                <strong className="font-signboard text-sm font-extrabold tracking-[0.08em] uppercase sm:text-base">
+                  Diesel N Steel (DNS) Roblox Fare Guide &amp; FAQ
+                </strong>
+                <span className="text-xs text-muted">
+                  Bulakan ↔ Malolos, Balagtas &amp; Guiguinto price list reference
+                </span>
+              </span>
+              <span className="shrink-0 font-mono text-[10px] font-bold tracking-[0.12em] uppercase">
+                <span className="group-open:hidden">Read Guide</span>
+                <span className="hidden group-open:inline">Hide Guide</span>
+              </span>
+            </summary>
+
+            <div className="flex flex-col gap-5 border-t border-line px-5 py-5 text-xs leading-relaxed text-ink sm:px-6">
+              <p className="text-muted">
+                <strong className="text-brand">PAMASAHE</strong> is a free community fare matrix,
+                price list, and jeepney fare calculator for{" "}
+                <strong className="text-brand">Diesel N Steel (DNS)</strong> on Roblox. Look up
+                Regular and Student/Senior/PWD Discounted fares, calculate multi-passenger totals,
+                and track driver trips offline.
+              </p>
+
+              <div className="grid gap-3 sm:grid-cols-3">
+                <article className="border border-line bg-kalsada-soft/60 p-3.5">
+                  <h3 className="font-signboard text-sm font-extrabold tracking-wide text-brand uppercase">
+                    Bulakan (Bulacan) ↔ Malolos
+                  </h3>
+                  <p className="mt-1.5 text-muted">
+                    <strong className="text-ink">Stops:</strong> San Jose / Bagumbayan, Maysantol,
+                    San Nicolas, Pitpitan, Mambog, Matimbo, Panasahan, Bagna, Atlag, Sto. Rosario /
+                    San Juan.
+                  </p>
+                  <p className="mt-1 text-muted">
+                    <strong className="text-ink">Fares:</strong> ₱14–₱26 Regular · ₱12–₱22
+                    Discounted.
+                  </p>
+                </article>
+
+                <article className="border border-line bg-kalsada-soft/60 p-3.5">
+                  <h3 className="font-signboard text-sm font-extrabold tracking-wide text-brand uppercase">
+                    Bulakan ↔ Balagtas
+                  </h3>
+                  <p className="mt-1.5 text-muted">
+                    <strong className="text-ink">Stops:</strong> San Jose / Bagumbayan, Matungao,
+                    Panginay, Wawa.
+                  </p>
+                  <p className="mt-1 text-muted">
+                    <strong className="text-ink">Fares:</strong> ₱14–₱16 Regular · ₱12–₱14
+                    Discounted.
+                  </p>
+                </article>
+
+                <article className="border border-line bg-kalsada-soft/60 p-3.5">
+                  <h3 className="font-signboard text-sm font-extrabold tracking-wide text-brand uppercase">
+                    Bulakan ↔ Guiguinto
+                  </h3>
+                  <p className="mt-1.5 text-muted">
+                    <strong className="text-ink">Stops:</strong> San Jose / Bagumbayan, Matungao,
+                    Tuktukan Cruz, Bayan / Guiguinto.
+                  </p>
+                  <p className="mt-1 text-muted">
+                    <strong className="text-ink">Fares:</strong> ₱14 Regular · ₱12 Discounted
+                    across all encoded stops.
+                  </p>
+                </article>
+              </div>
+
+              <div>
+                <h3 className="font-signboard text-sm font-extrabold tracking-[0.08em] text-brand uppercase">
+                  Frequently Asked Questions
+                </h3>
+                <dl className="mt-2.5 grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <dt className="font-bold text-ink">
+                      What is the Diesel N Steel (DNS) fare from Bulakan to Malolos and Malolos to
+                      Bulakan?
+                    </dt>
+                    <dd className="mt-0.5 text-muted">
+                      Nearby barangays start at ₱14 Regular (₱12 Discounted) and scale up to ₱26
+                      Regular (₱22 Discounted) terminal-to-terminal between San Jose / Bagumbayan
+                      and Sto. Rosario / San Juan.
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="font-bold text-ink">
+                      Which routes are included in the PAMASAHE Diesel N Steel fare matrix?
+                    </dt>
+                    <dd className="mt-0.5 text-muted">
+                      All 6 route directions are included: Bulakan → Malolos, Malolos → Bulakan,
+                      Bulakan → Balagtas, Balagtas → Bulakan, Bulakan → Guiguinto, and Guiguinto →
+                      Bulakan.
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="font-bold text-ink">
+                      What is the fare for Bulakan to Balagtas and Bulakan to Guiguinto in DNS?
+                    </dt>
+                    <dd className="mt-0.5 text-muted">
+                      Bulakan–Balagtas fares are ₱14–₱16 Regular (₱12–₱14 Discounted), and
+                      Bulakan–Guiguinto fares are ₱14 Regular (₱12 Discounted).
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="font-bold text-ink">
+                      Does PAMASAHE work offline and on mobile while playing Roblox?
+                    </dt>
+                    <dd className="mt-0.5 text-muted">
+                      Yes. PAMASAHE is a local-first, offline-capable PWA built for mobile and
+                      desktop companion use while playing Diesel N Steel on Roblox.
+                    </dd>
+                  </div>
+                </dl>
+              </div>
+            </div>
+          </details>
+        </SignboardCard>
+      </section>
     </div>
   );
 }
