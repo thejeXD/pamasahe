@@ -1,0 +1,348 @@
+@import "tailwindcss";
+@import "@fontsource/barlow-condensed/600.css";
+@import "@fontsource/barlow-condensed/700.css";
+@import "@fontsource/barlow-condensed/800.css";
+@import "@fontsource/plus-jakarta-sans/400.css";
+@import "@fontsource/plus-jakarta-sans/500.css";
+@import "@fontsource/plus-jakarta-sans/600.css";
+@import "@fontsource/plus-jakarta-sans/700.css";
+@import "@fontsource/plus-jakarta-sans/800.css";
+@import "@fontsource/jetbrains-mono/500.css";
+@import "@fontsource/jetbrains-mono/600.css";
+@import "@fontsource/jetbrains-mono/700.css";
+
+@theme {
+  /* PAMASAHE V2 Official Brand Palette — Tatak Pinoy x Jeepney x Modern Street */
+  --color-asphalt: #16181d;
+  --color-asphalt-elevated: #22262f;
+  --color-asphalt-soft: #2e3440;
+  --color-canvas: #f1eadc;
+  --color-cream: #fbf6e9;
+  --color-cream-deep: #efe5cc;
+  --color-paper: #ffffff;
+  --color-chrome: #c3cbd5;
+  --color-chrome-bright: #e4e9ef;
+  --color-ink: #14171d;
+  --color-muted: #5b6472;
+  --color-line: #d7ceb9;
+
+  /* Iconic Filipino Jeepney Livery Accents */
+  --color-brand: #115e3b;
+  --color-brand-strong: #0b4229;
+  --color-brand-bright: #187a4e;
+  --color-kalsada: #f5b700;
+  --color-kalsada-strong: #d49b00;
+  --color-kalsada-soft: #fff4cc;
+  --color-discount: #c8232c;
+  --color-discount-soft: #fdecec;
+  --color-success: #115e3b;
+  --color-success-soft: #e4f4ec;
+  --color-warning: #d49b00;
+  --color-warning-soft: #fef6d8;
+
+  /* Official Corridor Enamels */
+  --color-malolos: #0b6fa4;
+  --color-balagtas: #115e3b;
+  --color-guiguinto: #7e22ce;
+
+  /* Typography */
+  --font-display: "Barlow Condensed", "Arial Narrow", Impact, sans-serif;
+  --font-sans: "Plus Jakarta Sans", Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
+@layer base {
+  html {
+    min-height: 100%;
+    scroll-behavior: smooth;
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--color-canvas);
+    background-image:
+      radial-gradient(circle at 10% 0%, rgba(245, 183, 0, 0.1), transparent 36%),
+      radial-gradient(circle at 90% 8%, rgba(17, 94, 59, 0.08), transparent 34%),
+      url("/brand/patterns/pattern-kalsada-grid.svg");
+    background-size: auto, auto, 640px 320px;
+    color: var(--color-ink);
+  }
+
+  button {
+    touch-action: manipulation;
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    outline: 2.5px solid var(--color-kalsada);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: var(--color-brand);
+    color: #ffffff;
+  }
+}
+
+/* Signature Filipino Jeepney & Street Signage Primitives */
+@layer components {
+.font-signboard {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.055em;
+}
+
+.jeepney-board {
+  position: relative;
+  background-color: var(--color-cream);
+  border: 1.5px solid var(--color-line);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.8) inset,
+    0 6px 20px -12px rgba(23, 25, 30, 0.28);
+}
+
+.jeepney-board-rivets::before,
+.jeepney-board-rivets::after {
+  content: "";
+  position: absolute;
+  top: 9px;
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 30% 30%, #ffffff, #96a2b2 75%);
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+  z-index: 5;
+}
+
+.jeepney-board-rivets::before {
+  left: 9px;
+}
+
+.jeepney-board-rivets::after {
+  right: 9px;
+}
+
+.chrome-trim {
+  background: linear-gradient(
+    90deg,
+    #8d98a8 0%,
+    #e8edf3 22%,
+    #adb7c4 48%,
+    #f6f8fa 74%,
+    #8792a2 100%
+  );
+}
+
+.jeepney-tri-bar {
+  height: 5px;
+  width: 100%;
+  background-image: url("/brand/patterns/pattern-jeepney-trim.svg");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+
+.kalsada-divider {
+  height: 10px;
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--color-asphalt) 0px,
+    var(--color-asphalt) 24px,
+    transparent 24px,
+    transparent 38px
+  );
+  background-size: 100% 3px;
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: 0.22;
+}
+
+.kalsada-hazard-bar {
+  background: repeating-linear-gradient(
+    -55deg,
+    var(--color-kalsada),
+    var(--color-kalsada) 10px,
+    var(--color-asphalt) 10px,
+    var(--color-asphalt) 20px
+  );
+}
+
+.ticket-stub {
+  position: relative;
+  background-color: var(--color-cream);
+  border: 1.5px dashed #a89f8b;
+}
+
+.ticket-stub::before,
+.ticket-stub::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background-color: var(--color-paper);
+  border: 1.5px solid #a89f8b;
+  transform: translateY(-50%);
+}
+
+.ticket-stub::before {
+  left: -8px;
+}
+
+.ticket-stub::after {
+  right: -8px;
+}
+
+.kbd-cap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5rem;
+  height: 1.45rem;
+  padding: 0 0.375rem;
+  border-radius: 4px;
+  border: 1px solid #9ba5b4;
+  border-bottom-width: 2.5px;
+  background: linear-gradient(180deg, #ffffff 0%, #e9edf2 100%);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--color-asphalt);
+  white-space: nowrap;
+}
+
+/* Sticky Point-to-Point Matrix helpers */
+.matrix-scroll-pane {
+  max-height: 70vh;
+  overflow: auto;
+}
+
+.matrix-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.matrix-table .matrix-sticky-corner {
+  position: sticky;
+  top: 0;
+  left: 0;
+  z-index: 30;
+}
+
+.matrix-table .matrix-dest-sticky {
+  position: sticky;
+  left: 0;
+  z-index: 10;
+}
+}
+
+/* Pulse & subtle landing page animations */
+@keyframes biyahe-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.78);
+  }
+}
+
+@keyframes landing-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes jeep-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.animate-biyahe-pulse {
+  animation: biyahe-pulse 1.6s ease-in-out infinite;
+}
+
+.animate-landing-enter {
+  animation: landing-enter 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-landing-enter.delay-100 {
+  animation-delay: 80ms;
+}
+
+.animate-landing-enter.delay-200 {
+  animation-delay: 150ms;
+}
+
+.animate-landing-enter.delay-300 {
+  animation-delay: 210ms;
+}
+
+.animate-jeep-float {
+  animation: jeep-float 6s ease-in-out infinite;
+}
+
+.landing-step-card {
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    border-color 180ms ease;
+}
+
+.landing-step-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--color-asphalt);
+  box-shadow: 0 10px 24px -14px rgba(22, 24, 29, 0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-biyahe-pulse,
+  .animate-landing-enter,
+  .animate-jeep-float {
+    animation: none !important;
+  }
+  .landing-step-card,
+  .landing-step-card:hover {
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+@media print {
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+  }
+}
