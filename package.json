@@ -3,6 +3,33 @@
   "version": "2.0.0",
   "private": true,
   "type": "module",
+  "license": "MIT",
+  "author": {
+    "name": "Wvlf",
+    "url": "https://www.wolfbuilds.xyz/"
+  },
+  "homepage": "https://pamasahe-rblx.netlify.app",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/thejeXD/pamasahe.git"
+  },
+  "bugs": {
+    "url": "https://github.com/thejeXD/pamasahe/issues"
+  },
+  "keywords": [
+    "pamasahe",
+    "diesel-n-steel",
+    "roblox",
+    "fare-calculator",
+    "pwa",
+    "local-first",
+    "react",
+    "typescript",
+    "tailwindcss",
+    "indexeddb",
+    "dexie",
+    "zustand"
+  ],
   "description": "PAMASAHE V2 — Local-first Diesel N Steel fare companion, driver logbook, and analytics platform",
   "scripts": {
     "dev": "vite",

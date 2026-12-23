@@ -4,3 +4,13 @@ coverage/
 .vite/
 npm-debug.log*
 *.tsbuildinfo
+
+# Environment & local overrides
+.env
+.env.local
+.env.*.local
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+
